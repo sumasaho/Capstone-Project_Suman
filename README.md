@@ -1,6 +1,6 @@
 # NetPulse - Network Monitoring Architecture
 
-Author **Suman Kalyan Sahoo**
+Author - **Suman Kalyan Sahoo**
 
 NetPulse is a FastAPI lab for registering routers, switches, and servers, tracking their reported status, and recording an alert when a device goes offline. It runs as one process and keeps its data in memory. It does not probe devices. Restarting the process clears all devices and alerts.
 
