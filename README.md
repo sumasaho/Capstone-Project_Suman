@@ -1,5 +1,7 @@
 # NetPulse
 
+By **Suman Kalyan Sahoo**
+
 NetPulse is a FastAPI lab for registering routers, switches, and servers, tracking their reported status, and recording an alert when a device goes offline. It runs as one process and keeps its data in memory. It does not probe devices. Restarting the process clears all devices and alerts.
 
 ## Run locally
@@ -16,6 +18,8 @@ uvicorn app.main:app --reload
 On Windows PowerShell, use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` for the first two commands. In VS Code, use **Python: Select Interpreter** to choose the interpreter in `.venv`.
 
 Open [Swagger UI](http://127.0.0.1:8000/docs) or the [OpenAPI document](http://127.0.0.1:8000/openapi.json). FastAPI builds the OpenAPI document from route declarations, Pydantic schemas, status codes, and documented error responses. Swagger UI reads that document to display examples and send requests.
+
+![NetPulse Swagger UI showing all six API endpoints](evidence/swagger-endpoints.png)
 
 | Method | Path | Success | Purpose |
 | --- | --- | --- | --- |
