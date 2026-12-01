@@ -1,0 +1,436 @@
+{
+  "server": "http://127.0.0.1:57199",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "response": {
+        "status": "ok"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/devices",
+      "status": 200,
+      "response": []
+    },
+    {
+      "method": "GET",
+      "path": "/alerts",
+      "status": 200,
+      "response": []
+    },
+    {
+      "method": "POST",
+      "path": "/devices",
+      "request": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "online"
+      },
+      "status": 201,
+      "response": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "online"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/devices",
+      "status": 200,
+      "response": [
+        {
+          "device_id": "RTR-101",
+          "name": "Branch Router",
+          "device_type": "router",
+          "ip_address": "192.168.10.1",
+          "status": "online"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/devices/RTR-101",
+      "status": 200,
+      "response": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "online"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/devices/RTR-101/status",
+      "phase": "First offline update",
+      "request": {
+        "status": "offline"
+      },
+      "status": 200,
+      "response": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "offline"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/alerts",
+      "phase": "After first offline update",
+      "status": 200,
+      "response": [
+        {
+          "device_id": "RTR-101",
+          "message": "Device RTR-101 went offline.",
+          "timestamp": "2026-12-01T09:47:02.710356Z"
+        }
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/devices/RTR-101/status",
+      "phase": "Repeated offline update",
+      "request": {
+        "status": "offline"
+      },
+      "status": 200,
+      "response": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "offline"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/alerts",
+      "phase": "After repeated offline update",
+      "status": 200,
+      "response": [
+        {
+          "device_id": "RTR-101",
+          "message": "Device RTR-101 went offline.",
+          "timestamp": "2026-12-01T09:47:02.710356Z"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/devices",
+      "request": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "online"
+      },
+      "status": 409,
+      "response": {
+        "detail": "Device 'RTR-101' already exists."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/devices/MISSING",
+      "status": 404,
+      "response": {
+        "detail": "Device 'MISSING' was not found."
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/devices/MISSING/status",
+      "request": {
+        "status": "offline"
+      },
+      "status": 404,
+      "response": {
+        "detail": "Device 'MISSING' was not found."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/devices",
+      "request": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.999",
+        "status": "online"
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "ip_v4_address",
+            "loc": [
+              "body",
+              "ip_address"
+            ],
+            "msg": "Input is not a valid IPv4 address",
+            "input": "192.168.10.999"
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/devices",
+      "request": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "::1",
+        "status": "online"
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "ip_v4_address",
+            "loc": [
+              "body",
+              "ip_address"
+            ],
+            "msg": "Input is not a valid IPv4 address",
+            "input": "::1"
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/devices",
+      "request": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": 1,
+        "status": "online"
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "value_error",
+            "loc": [
+              "body",
+              "ip_address"
+            ],
+            "msg": "Value error, ip_address must be an IPv4 address in dotted decimal notation",
+            "input": 1,
+            "ctx": {
+              "error": {}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/devices",
+      "request": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "laptop",
+        "ip_address": "192.168.10.1",
+        "status": "online"
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "device_type"
+            ],
+            "msg": "Input should be 'router', 'switch' or 'server'",
+            "input": "laptop",
+            "ctx": {
+              "expected": "'router', 'switch' or 'server'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/devices",
+      "request": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "unknown"
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "status"
+            ],
+            "msg": "Input should be 'online' or 'offline'",
+            "input": "unknown",
+            "ctx": {
+              "expected": "'online' or 'offline'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/devices/RTR-101/status",
+      "request": {
+        "status": "unknown"
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "status"
+            ],
+            "msg": "Input should be 'online' or 'offline'",
+            "input": "unknown",
+            "ctx": {
+              "expected": "'online' or 'offline'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/devices",
+      "phase": "After server restart",
+      "status": 200,
+      "response": []
+    },
+    {
+      "method": "GET",
+      "path": "/alerts",
+      "phase": "After server restart",
+      "status": 200,
+      "response": []
+    },
+    {
+      "method": "POST",
+      "path": "/devices",
+      "request": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "offline"
+      },
+      "status": 201,
+      "response": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "offline"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/alerts",
+      "phase": "After registering an offline device",
+      "status": 200,
+      "response": []
+    },
+    {
+      "method": "PATCH",
+      "path": "/devices/RTR-101/status",
+      "request": {
+        "status": "online"
+      },
+      "status": 200,
+      "response": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "online"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/alerts",
+      "phase": "After eight concurrent offline updates",
+      "status": 200,
+      "response": [
+        {
+          "device_id": "RTR-101",
+          "message": "Device RTR-101 went offline.",
+          "timestamp": "2026-12-01T09:47:03.253501Z"
+        }
+      ]
+    }
+  ],
+  "swagger_ui": {
+    "path": "/docs",
+    "status": 200,
+    "schema": "/openapi.json"
+  },
+  "openapi_operations": {
+    "GET /devices": [
+      200
+    ],
+    "POST /devices": [
+      201,
+      409,
+      422
+    ],
+    "GET /devices/{device_id}": [
+      200,
+      404,
+      422
+    ],
+    "PATCH /devices/{device_id}/status": [
+      200,
+      404,
+      422
+    ],
+    "GET /alerts": [
+      200
+    ],
+    "GET /health": [
+      200
+    ]
+  },
+  "request_examples": {
+    "DeviceCreate": {
+      "device_id": "RTR-101",
+      "name": "Branch Router",
+      "device_type": "router",
+      "ip_address": "192.168.10.1",
+      "status": "online"
+    },
+    "StatusUpdate": {
+      "status": "offline"
+    }
+  },
+  "concurrent_updates": {
+    "requests": 8,
+    "status": 200,
+    "alerts": 1
+  }
+}
