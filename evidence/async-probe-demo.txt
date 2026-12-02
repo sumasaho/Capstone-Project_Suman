@@ -1,0 +1,9 @@
+Sequential probes (0.603 seconds)
+[{'device_id': 'RTR-101', 'reachable': True, 'simulated': True},
+ {'device_id': 'SW-102', 'reachable': True, 'simulated': True},
+ {'device_id': 'SRV-103', 'reachable': True, 'simulated': True}]
+
+Concurrent probes (0.201 seconds)
+[{'device_id': 'RTR-101', 'reachable': True, 'simulated': True},
+ {'device_id': 'SW-102', 'reachable': True, 'simulated': True},
+ {'device_id': 'SRV-103', 'reachable': True, 'simulated': True}]

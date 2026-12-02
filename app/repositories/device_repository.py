@@ -1,23 +1,9 @@
 from collections.abc import Iterator
-from contextlib import AbstractContextManager, contextmanager
+from contextlib import contextmanager
 from threading import RLock
-from typing import Protocol
 
 from app.models import AlertResponse, DeviceResponse, DeviceStatus
-
-
-class DeviceRepository(Protocol):
-    """Storage operations used by the device service and offline event."""
-
-    def atomic(self) -> AbstractContextManager[None]: ...
-    def add_device(self, device: DeviceResponse) -> DeviceResponse: ...
-    def list_devices(self) -> list[DeviceResponse]: ...
-    def get_device(self, device_id: str) -> DeviceResponse | None: ...
-    def update_status(
-        self, device_id: str, status: DeviceStatus
-    ) -> DeviceResponse | None: ...
-    def save_alert(self, alert: AlertResponse) -> None: ...
-    def list_alerts(self) -> list[AlertResponse]: ...
+from app.repositories.contracts import DeviceRepository as DeviceRepository
 
 
 class InMemoryDeviceRepository:
