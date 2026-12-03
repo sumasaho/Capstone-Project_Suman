@@ -2,11 +2,12 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import timezone
 
-from sqlalchemy import literal_column, select
+from sqlalchemy import literal_column, or_, select
 from sqlalchemy.orm import Session
 
+from app.db.database import begin_sqlite_transaction
 from app.db.models import AlertRow, DeviceRow
-from app.models import AlertResponse, DeviceResponse, DeviceStatus
+from app.models import AlertResponse, DeviceListQuery, DeviceResponse, DeviceStatus
 
 
 class SQLAlchemyDeviceRepository:
@@ -17,18 +18,32 @@ class SQLAlchemyDeviceRepository:
     def atomic(self) -> Iterator[None]:
         # Take SQLite's write lock before checking a device or its current status.
         # Keep the transaction open through the request dependency's commit or rollback.
-        connection = self._session.connection()
-        if not connection.connection.driver_connection.in_transaction:
-            connection.exec_driver_sql("BEGIN IMMEDIATE")
+        begin_sqlite_transaction(self._session, immediate=True)
         yield
 
     def add_device(self, device: DeviceResponse) -> DeviceResponse:
         self._session.add(DeviceRow(**device.model_dump(mode="json")))
         return device.model_copy()
 
-    def list_devices(self) -> list[DeviceResponse]:
-        # Retain registration order from the in-memory repository.
-        statement = select(DeviceRow).order_by(literal_column("devices.rowid"))
+    def list_devices(self, query: DeviceListQuery | None = None) -> list[DeviceResponse]:
+        statement = select(DeviceRow)
+        if query is None:
+            # Internal callers retain the original registration order.
+            statement = statement.order_by(literal_column("devices.rowid"))
+        else:
+            if query.status is not None:
+                statement = statement.where(DeviceRow.status == query.status)
+            if query.device_type is not None:
+                statement = statement.where(DeviceRow.device_type == query.device_type)
+            if query.search:
+                statement = statement.where(
+                    or_(
+                        DeviceRow.name.icontains(query.search, autoescape=True),
+                        DeviceRow.ip_address.contains(query.search, autoescape=True),
+                    )
+                )
+            statement = statement.order_by(DeviceRow.device_id)
+            statement = statement.limit(query.effective_limit).offset(query.offset)
         rows = self._session.scalars(statement)
         return [DeviceResponse.model_validate(row, from_attributes=True) for row in rows]
 

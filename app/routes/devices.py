@@ -2,13 +2,14 @@ from collections.abc import Callable
 from typing import Annotated
 
 import structlog
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from pydantic import BaseModel
 
 from app.logging_config import safe_device_id
 from app.models import (
     AlertResponse,
     DeviceCreate,
+    DeviceListQuery,
     DeviceProbeResponse,
     DeviceResponse,
     DeviceSummaryResponse,
@@ -45,8 +46,9 @@ def create_device_router(get_service: Callable[..., DeviceService]) -> APIRouter
     @router.get("/devices", response_model=list[DeviceResponse], summary="List devices")
     def list_devices(
         service: Annotated[DeviceService, service_dependency],
+        query: Annotated[DeviceListQuery, Query()],
     ) -> list[DeviceResponse]:
-        return service.list()
+        return service.list(query)
 
     @router.get(
         "/devices/summary",

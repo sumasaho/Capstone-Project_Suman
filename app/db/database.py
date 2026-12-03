@@ -27,6 +27,12 @@ engine = create_sqlite_engine()
 SessionLocal = sessionmaker(bind=engine)
 
 
+def begin_sqlite_transaction(session: Session, *, immediate: bool = False) -> None:
+    connection = session.connection()
+    if not connection.connection.driver_connection.in_transaction:
+        connection.exec_driver_sql("BEGIN IMMEDIATE" if immediate else "BEGIN")
+
+
 @asynccontextmanager
 async def database_lifespan(_app: FastAPI) -> AsyncIterator[None]:
     from app.db import models  # noqa: F401  # Register the tables in Base.metadata.

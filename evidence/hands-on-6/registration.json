@@ -1,0 +1,27 @@
+{
+  "registration": {
+    "status": 201,
+    "body": {
+      "device_id": "RTR-106",
+      "name": "Chennai-Edge-Router",
+      "device_type": "router",
+      "ip_address": "192.168.80.10",
+      "status": "online"
+    }
+  },
+  "persistedRead": {
+    "status": 200,
+    "requestId": "385b99e215df4ccfab42fab9363e3f76",
+    "body": {
+      "device_id": "RTR-106",
+      "name": "Chennai-Edge-Router",
+      "device_type": "router",
+      "ip_address": "192.168.80.10",
+      "status": "online"
+    }
+  },
+  "duplicateStatus": 409,
+  "filtered": true,
+  "clearedRowCount": 20,
+  "summaryCount": 20
+}

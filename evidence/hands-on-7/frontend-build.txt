@@ -1,0 +1,13 @@
+
+> netpulse-dashboard@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 34 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.46 kB │ gzip:  0.30 kB
+dist/assets/index-mCXiQ0oL.css   10.87 kB │ gzip:  3.24 kB
+dist/assets/index-CtIPC5ip.js   236.83 kB │ gzip: 73.18 kB
+✓ built in 343ms

@@ -1,7 +1,7 @@
 from contextlib import AbstractContextManager
 from typing import Protocol
 
-from app.models import AlertResponse, DeviceResponse, DeviceStatus
+from app.models import AlertResponse, DeviceListQuery, DeviceResponse, DeviceStatus
 
 
 class DeviceRepository(Protocol):
@@ -9,7 +9,7 @@ class DeviceRepository(Protocol):
 
     def atomic(self) -> AbstractContextManager[None]: ...
     def add_device(self, device: DeviceResponse) -> DeviceResponse: ...
-    def list_devices(self) -> list[DeviceResponse]: ...
+    def list_devices(self, query: DeviceListQuery | None = None) -> list[DeviceResponse]: ...
     def get_device(self, device_id: str) -> DeviceResponse | None: ...
     def update_status(
         self, device_id: str, status: DeviceStatus

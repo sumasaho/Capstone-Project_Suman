@@ -1,0 +1,4 @@
+$ python scripts/seed_devices.py
+Device seed: inserted=15, skipped=0
+$ python scripts/seed_devices.py
+Device seed: inserted=0, skipped=15

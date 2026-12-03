@@ -7,6 +7,7 @@ from app.logging_config import safe_device_id
 from app.models import (
     AlertResponse,
     DeviceCreate,
+    DeviceListQuery,
     DeviceResponse,
     DeviceSummaryResponse,
     DeviceType,
@@ -45,8 +46,10 @@ class DeviceService:
         logger.info("device_registered", device_id=safe_device_id(registered.device_id))
         return registered
 
-    def list(self) -> list[DeviceResponse]:
-        return self._repository.list_devices()
+    def list(self, query: DeviceListQuery | None = None) -> list[DeviceResponse]:
+        if query is None:
+            return self._repository.list_devices()
+        return self._repository.list_devices(query)
 
     def get_device_summary(self) -> DeviceSummaryResponse:
         devices = self._repository.list_devices()

@@ -2,7 +2,7 @@
 
 Author - **Suman Kalyan Sahoo**
 
-NetPulse is a FastAPI backend for registering routers, switches, and servers, tracking their reported status, and recording an alert when a device goes from online to offline. SQLite preserves devices and alerts across Uvicorn restarts. Hands-on 4 adds structured JSON logging and an `X-Request-ID` response header for tracing requests across the API and service.
+NetPulse is a FastAPI backend for registering routers, switches, and servers, tracking their reported status, and recording an alert when a device goes from online to offline. SQLite preserves devices and alerts across Uvicorn restarts. The React dashboard registers and filters devices and visualizes SQLite analytics from the live API. Structured JSON logs connect request and service events through `X-Request-ID`.
 
 ## Run locally
 
@@ -30,9 +30,39 @@ Open [Swagger UI](http://127.0.0.1:8000/docs) to execute requests. The [OpenAPI 
 | PATCH | `/devices/{device_id}/status` | `200 OK` | Update a device's status. An unknown ID returns `404`. |
 | GET | `/devices/{device_id}/probe` | `200 OK` | Simulate a probe for an existing device. An unknown ID returns `404`. |
 | GET | `/alerts` | `200 OK` | List saved offline alerts with UTC timestamps. |
+| GET | `/analytics/devices` | `200 OK` | Return grouped device totals, alert counts, repeated alerts, and latest alerts. |
 | GET | `/health` | `200 OK` | Return `{"status":"ok"}`. |
 
 Status defaults to `online` on registration. Invalid status, device type, or IPv4 address returns `422`.
+
+## Run the React dashboard
+
+With FastAPI running, use another terminal from the project root.
+
+```sh
+cd frontend
+npm ci
+npm run dev -- --host 127.0.0.1
+npm run build
+```
+
+Open [the dashboard](http://127.0.0.1:5173/). Vite proxies `/api/` to FastAPI on port 8000. Set `NETPULSE_API_TARGET` when using a different backend port. The dashboard shows full-inventory totals and sends the search and filters to the backend. Add Device uses the existing registration endpoint. Registration requires an ID, name, device type, and IPv4 address. Status defaults to online.
+
+`GET /devices` accepts `status`, `device_type`, `search`, `limit`, and `offset`. Search matches names and IP addresses case-insensitively. Filters combine before results are ordered by device ID and paginated. An omitted limit and offset returns all matches. Offset alone uses a page size of 20. Limits must be 1–100 and offsets must be nonnegative.
+
+## Seed data and inspect SQLite analytics
+
+Run these from the project root. Both seeds skip records they previously created.
+
+```sh
+python scripts/seed_devices.py
+python scripts/seed_alerts.py
+python scripts/inspect_analytics.py
+```
+
+The device seed contains the 15 assignment records. The alert seed backs up SQLite before inserting four marked demo alerts. To remove those specific alerts, run `python scripts/seed_alerts.py --cleanup`. Cleanup also makes a backup first. Both commands preserve learner devices and alerts.
+
+Analytics uses `GROUP BY` for device and status totals, a left join to retain devices without alerts, an inner join and `HAVING COUNT(*) > 1` for repeated alerts, and a ranked subquery to find the latest alert per device. The query plan uses the device primary-key index, an automatic SQLite join index, and temporary grouping or ordering structures. The current lab data fits those existing access paths.
 
 ## Trace an offline alert
 

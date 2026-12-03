@@ -1,0 +1,28 @@
+$ python scripts/seed_alerts.py
+Backup: netpulse.db-hands-on-7-20261203T120248392224Z.backup
+Demo alert seed: inserted=4, skipped=0, ids=[3, 4, 5, 6]
+$ python scripts/seed_alerts.py
+Demo alert seed: inserted=0, skipped=4, ids=[]
+$ python scripts/inspect_analytics.py
+Device counts by type and status
+  SCAN devices
+  USE TEMP B-TREE FOR GROUP BY
+Alert counts including devices with no alerts
+  SCAN devices USING INDEX sqlite_autoindex_devices_1
+  SEARCH alerts USING AUTOMATIC COVERING INDEX (device_id=?) LEFT-JOIN
+  USE TEMP B-TREE FOR ORDER BY
+Devices with repeated alerts
+  SCAN alerts
+  SEARCH devices USING INDEX sqlite_autoindex_devices_1 (device_id=?)
+  USE TEMP B-TREE FOR GROUP BY
+  USE TEMP B-TREE FOR ORDER BY
+Latest alert per device
+  CO-ROUTINE anon_1
+  CO-ROUTINE (subquery-3)
+  SCAN alerts
+  USE TEMP B-TREE FOR ORDER BY
+  SCAN (subquery-3)
+  SCAN anon_1
+  SEARCH alerts USING INTEGER PRIMARY KEY (rowid=?)
+  SEARCH devices USING INDEX sqlite_autoindex_devices_1 (device_id=?) LEFT-JOIN
+  USE TEMP B-TREE FOR ORDER BY

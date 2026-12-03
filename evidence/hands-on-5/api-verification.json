@@ -1,0 +1,508 @@
+{
+  "/devices": {
+    "status": 200,
+    "requestId": "8b09850ef57642ed9568df27b606b3f9",
+    "body": [
+      {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "offline"
+      },
+      {
+        "device_id": "RTR-106",
+        "name": "Chennai-Edge-Router",
+        "device_type": "router",
+        "ip_address": "192.168.80.10",
+        "status": "online"
+      },
+      {
+        "device_id": "RTR-401",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.41",
+        "status": "offline"
+      },
+      {
+        "device_id": "RTR-DEMO-01",
+        "name": "Cisco-Core-Router-01",
+        "device_type": "router",
+        "ip_address": "192.168.60.11",
+        "status": "online"
+      },
+      {
+        "device_id": "RTR-DEMO-02",
+        "name": "Branch-Router-02",
+        "device_type": "router",
+        "ip_address": "192.168.60.12",
+        "status": "offline"
+      },
+      {
+        "device_id": "RTR-DEMO-03",
+        "name": "Office-Router-03",
+        "device_type": "router",
+        "ip_address": "192.168.60.13",
+        "status": "online"
+      },
+      {
+        "device_id": "RTR-DEMO-04",
+        "name": "Edge-Router-04",
+        "device_type": "router",
+        "ip_address": "192.168.60.14",
+        "status": "online"
+      },
+      {
+        "device_id": "RTR-DEMO-05",
+        "name": "Lab-Router-05",
+        "device_type": "router",
+        "ip_address": "192.168.60.15",
+        "status": "offline"
+      },
+      {
+        "device_id": "SRV-DEMO-01",
+        "name": "App-Server-01",
+        "device_type": "server",
+        "ip_address": "172.16.60.31",
+        "status": "online"
+      },
+      {
+        "device_id": "SRV-DEMO-02",
+        "name": "Database-Server-02",
+        "device_type": "server",
+        "ip_address": "172.16.60.32",
+        "status": "online"
+      },
+      {
+        "device_id": "SRV-DEMO-03",
+        "name": "Backup-Server-03",
+        "device_type": "server",
+        "ip_address": "172.16.60.33",
+        "status": "offline"
+      },
+      {
+        "device_id": "SRV-DEMO-04",
+        "name": "File-Server-04",
+        "device_type": "server",
+        "ip_address": "172.16.60.34",
+        "status": "online"
+      },
+      {
+        "device_id": "SRV-DEMO-05",
+        "name": "Monitoring-Server-05",
+        "device_type": "server",
+        "ip_address": "172.16.60.35",
+        "status": "online"
+      },
+      {
+        "device_id": "SW-102",
+        "name": "Floor Switch",
+        "device_type": "switch",
+        "ip_address": "192.168.10.2",
+        "status": "online"
+      },
+      {
+        "device_id": "SW-402",
+        "name": "Floor Switch",
+        "device_type": "switch",
+        "ip_address": "192.168.10.42",
+        "status": "online"
+      },
+      {
+        "device_id": "SW-DEMO-01",
+        "name": "Cisco-Edge-Switch-01",
+        "device_type": "switch",
+        "ip_address": "10.20.60.21",
+        "status": "online"
+      },
+      {
+        "device_id": "SW-DEMO-02",
+        "name": "Floor-Switch-02",
+        "device_type": "switch",
+        "ip_address": "10.20.60.22",
+        "status": "online"
+      },
+      {
+        "device_id": "SW-DEMO-03",
+        "name": "Branch-Switch-03",
+        "device_type": "switch",
+        "ip_address": "10.20.60.23",
+        "status": "offline"
+      },
+      {
+        "device_id": "SW-DEMO-04",
+        "name": "Lab-Switch-04",
+        "device_type": "switch",
+        "ip_address": "10.20.60.24",
+        "status": "online"
+      },
+      {
+        "device_id": "SW-DEMO-05",
+        "name": "Access-Switch-05",
+        "device_type": "switch",
+        "ip_address": "10.20.60.25",
+        "status": "online"
+      }
+    ]
+  },
+  "/devices?status=offline": {
+    "status": 200,
+    "requestId": "0625d9c52e68495684a98f686720cb79",
+    "body": [
+      {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "offline"
+      },
+      {
+        "device_id": "RTR-401",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.41",
+        "status": "offline"
+      },
+      {
+        "device_id": "RTR-DEMO-02",
+        "name": "Branch-Router-02",
+        "device_type": "router",
+        "ip_address": "192.168.60.12",
+        "status": "offline"
+      },
+      {
+        "device_id": "RTR-DEMO-05",
+        "name": "Lab-Router-05",
+        "device_type": "router",
+        "ip_address": "192.168.60.15",
+        "status": "offline"
+      },
+      {
+        "device_id": "SRV-DEMO-03",
+        "name": "Backup-Server-03",
+        "device_type": "server",
+        "ip_address": "172.16.60.33",
+        "status": "offline"
+      },
+      {
+        "device_id": "SW-DEMO-03",
+        "name": "Branch-Switch-03",
+        "device_type": "switch",
+        "ip_address": "10.20.60.23",
+        "status": "offline"
+      }
+    ]
+  },
+  "/devices?device_type=router": {
+    "status": 200,
+    "requestId": "364640c7d9844a6da42cf3d9d41d298c",
+    "body": [
+      {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "offline"
+      },
+      {
+        "device_id": "RTR-106",
+        "name": "Chennai-Edge-Router",
+        "device_type": "router",
+        "ip_address": "192.168.80.10",
+        "status": "online"
+      },
+      {
+        "device_id": "RTR-401",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.41",
+        "status": "offline"
+      },
+      {
+        "device_id": "RTR-DEMO-01",
+        "name": "Cisco-Core-Router-01",
+        "device_type": "router",
+        "ip_address": "192.168.60.11",
+        "status": "online"
+      },
+      {
+        "device_id": "RTR-DEMO-02",
+        "name": "Branch-Router-02",
+        "device_type": "router",
+        "ip_address": "192.168.60.12",
+        "status": "offline"
+      },
+      {
+        "device_id": "RTR-DEMO-03",
+        "name": "Office-Router-03",
+        "device_type": "router",
+        "ip_address": "192.168.60.13",
+        "status": "online"
+      },
+      {
+        "device_id": "RTR-DEMO-04",
+        "name": "Edge-Router-04",
+        "device_type": "router",
+        "ip_address": "192.168.60.14",
+        "status": "online"
+      },
+      {
+        "device_id": "RTR-DEMO-05",
+        "name": "Lab-Router-05",
+        "device_type": "router",
+        "ip_address": "192.168.60.15",
+        "status": "offline"
+      }
+    ]
+  },
+  "/devices?search=Cisco": {
+    "status": 200,
+    "requestId": "27cbc792c7f4475a95828fc9b16ddf0c",
+    "body": [
+      {
+        "device_id": "RTR-DEMO-01",
+        "name": "Cisco-Core-Router-01",
+        "device_type": "router",
+        "ip_address": "192.168.60.11",
+        "status": "online"
+      },
+      {
+        "device_id": "SW-DEMO-01",
+        "name": "Cisco-Edge-Switch-01",
+        "device_type": "switch",
+        "ip_address": "10.20.60.21",
+        "status": "online"
+      }
+    ]
+  },
+  "/devices?limit=5&offset=5": {
+    "status": 200,
+    "requestId": "62be445dc2504568bf216cbc35eadfca",
+    "body": [
+      {
+        "device_id": "RTR-DEMO-03",
+        "name": "Office-Router-03",
+        "device_type": "router",
+        "ip_address": "192.168.60.13",
+        "status": "online"
+      },
+      {
+        "device_id": "RTR-DEMO-04",
+        "name": "Edge-Router-04",
+        "device_type": "router",
+        "ip_address": "192.168.60.14",
+        "status": "online"
+      },
+      {
+        "device_id": "RTR-DEMO-05",
+        "name": "Lab-Router-05",
+        "device_type": "router",
+        "ip_address": "192.168.60.15",
+        "status": "offline"
+      },
+      {
+        "device_id": "SRV-DEMO-01",
+        "name": "App-Server-01",
+        "device_type": "server",
+        "ip_address": "172.16.60.31",
+        "status": "online"
+      },
+      {
+        "device_id": "SRV-DEMO-02",
+        "name": "Database-Server-02",
+        "device_type": "server",
+        "ip_address": "172.16.60.32",
+        "status": "online"
+      }
+    ]
+  },
+  "/devices?offset=5": {
+    "status": 200,
+    "requestId": "a653fc64449c47bc80e9f873e242562d",
+    "body": [
+      {
+        "device_id": "RTR-DEMO-03",
+        "name": "Office-Router-03",
+        "device_type": "router",
+        "ip_address": "192.168.60.13",
+        "status": "online"
+      },
+      {
+        "device_id": "RTR-DEMO-04",
+        "name": "Edge-Router-04",
+        "device_type": "router",
+        "ip_address": "192.168.60.14",
+        "status": "online"
+      },
+      {
+        "device_id": "RTR-DEMO-05",
+        "name": "Lab-Router-05",
+        "device_type": "router",
+        "ip_address": "192.168.60.15",
+        "status": "offline"
+      },
+      {
+        "device_id": "SRV-DEMO-01",
+        "name": "App-Server-01",
+        "device_type": "server",
+        "ip_address": "172.16.60.31",
+        "status": "online"
+      },
+      {
+        "device_id": "SRV-DEMO-02",
+        "name": "Database-Server-02",
+        "device_type": "server",
+        "ip_address": "172.16.60.32",
+        "status": "online"
+      },
+      {
+        "device_id": "SRV-DEMO-03",
+        "name": "Backup-Server-03",
+        "device_type": "server",
+        "ip_address": "172.16.60.33",
+        "status": "offline"
+      },
+      {
+        "device_id": "SRV-DEMO-04",
+        "name": "File-Server-04",
+        "device_type": "server",
+        "ip_address": "172.16.60.34",
+        "status": "online"
+      },
+      {
+        "device_id": "SRV-DEMO-05",
+        "name": "Monitoring-Server-05",
+        "device_type": "server",
+        "ip_address": "172.16.60.35",
+        "status": "online"
+      },
+      {
+        "device_id": "SW-102",
+        "name": "Floor Switch",
+        "device_type": "switch",
+        "ip_address": "192.168.10.2",
+        "status": "online"
+      },
+      {
+        "device_id": "SW-402",
+        "name": "Floor Switch",
+        "device_type": "switch",
+        "ip_address": "192.168.10.42",
+        "status": "online"
+      },
+      {
+        "device_id": "SW-DEMO-01",
+        "name": "Cisco-Edge-Switch-01",
+        "device_type": "switch",
+        "ip_address": "10.20.60.21",
+        "status": "online"
+      },
+      {
+        "device_id": "SW-DEMO-02",
+        "name": "Floor-Switch-02",
+        "device_type": "switch",
+        "ip_address": "10.20.60.22",
+        "status": "online"
+      },
+      {
+        "device_id": "SW-DEMO-03",
+        "name": "Branch-Switch-03",
+        "device_type": "switch",
+        "ip_address": "10.20.60.23",
+        "status": "offline"
+      },
+      {
+        "device_id": "SW-DEMO-04",
+        "name": "Lab-Switch-04",
+        "device_type": "switch",
+        "ip_address": "10.20.60.24",
+        "status": "online"
+      },
+      {
+        "device_id": "SW-DEMO-05",
+        "name": "Access-Switch-05",
+        "device_type": "switch",
+        "ip_address": "10.20.60.25",
+        "status": "online"
+      }
+    ]
+  },
+  "/devices?limit=0": {
+    "status": 422,
+    "requestId": "37ab28be8ddf4e5fb401e76e1320f785",
+    "body": {
+      "detail": [
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "query",
+            "limit"
+          ],
+          "msg": "Input should be greater than or equal to 1",
+          "input": "0",
+          "ctx": {
+            "ge": 1
+          }
+        }
+      ]
+    }
+  },
+  "/devices?limit=101": {
+    "status": 422,
+    "requestId": "05dd9f24e88d48b3ad38b1d8d07738e6",
+    "body": {
+      "detail": [
+        {
+          "type": "less_than_equal",
+          "loc": [
+            "query",
+            "limit"
+          ],
+          "msg": "Input should be less than or equal to 100",
+          "input": "101",
+          "ctx": {
+            "le": 100
+          }
+        }
+      ]
+    }
+  },
+  "/devices?offset=-1": {
+    "status": 422,
+    "requestId": "98d3964c6fea47c6b5d5661d1d944ce1",
+    "body": {
+      "detail": [
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "query",
+            "offset"
+          ],
+          "msg": "Input should be greater than or equal to 0",
+          "input": "-1",
+          "ctx": {
+            "ge": 0
+          }
+        }
+      ]
+    }
+  },
+  "/devices?search=Chennai&status=online&device_type=router": {
+    "status": 200,
+    "requestId": "e839677862754e56b32b4cc2a5cc533c",
+    "body": [
+      {
+        "device_id": "RTR-106",
+        "name": "Chennai-Edge-Router",
+        "device_type": "router",
+        "ip_address": "192.168.80.10",
+        "status": "online"
+      }
+    ]
+  },
+  "/devices?search=NoSuchDevice": {
+    "status": 200,
+    "requestId": "869d83d518be46fba7d048b540016898",
+    "body": []
+  }
+}

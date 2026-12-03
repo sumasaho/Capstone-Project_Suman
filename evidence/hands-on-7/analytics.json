@@ -1,0 +1,172 @@
+{
+  "total_devices": 20,
+  "online_count": 14,
+  "offline_count": 6,
+  "device_counts_by_type": [
+    {
+      "device_type": "router",
+      "total_count": 8,
+      "online_count": 4,
+      "offline_count": 4
+    },
+    {
+      "device_type": "switch",
+      "total_count": 7,
+      "online_count": 6,
+      "offline_count": 1
+    },
+    {
+      "device_type": "server",
+      "total_count": 5,
+      "online_count": 4,
+      "offline_count": 1
+    }
+  ],
+  "total_alerts": 6,
+  "alert_counts_by_device": [
+    {
+      "device_id": "RTR-DEMO-01",
+      "device_name": "Cisco-Core-Router-01",
+      "alert_count": 2
+    },
+    {
+      "device_id": "RTR-101",
+      "device_name": "Branch Router",
+      "alert_count": 1
+    },
+    {
+      "device_id": "RTR-401",
+      "device_name": "Branch Router",
+      "alert_count": 1
+    },
+    {
+      "device_id": "SRV-DEMO-01",
+      "device_name": "App-Server-01",
+      "alert_count": 1
+    },
+    {
+      "device_id": "SW-DEMO-01",
+      "device_name": "Cisco-Edge-Switch-01",
+      "alert_count": 1
+    },
+    {
+      "device_id": "RTR-106",
+      "device_name": "Chennai-Edge-Router",
+      "alert_count": 0
+    },
+    {
+      "device_id": "RTR-DEMO-02",
+      "device_name": "Branch-Router-02",
+      "alert_count": 0
+    },
+    {
+      "device_id": "RTR-DEMO-03",
+      "device_name": "Office-Router-03",
+      "alert_count": 0
+    },
+    {
+      "device_id": "RTR-DEMO-04",
+      "device_name": "Edge-Router-04",
+      "alert_count": 0
+    },
+    {
+      "device_id": "RTR-DEMO-05",
+      "device_name": "Lab-Router-05",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SRV-DEMO-02",
+      "device_name": "Database-Server-02",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SRV-DEMO-03",
+      "device_name": "Backup-Server-03",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SRV-DEMO-04",
+      "device_name": "File-Server-04",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SRV-DEMO-05",
+      "device_name": "Monitoring-Server-05",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SW-102",
+      "device_name": "Floor Switch",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SW-402",
+      "device_name": "Floor Switch",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SW-DEMO-02",
+      "device_name": "Floor-Switch-02",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SW-DEMO-03",
+      "device_name": "Branch-Switch-03",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SW-DEMO-04",
+      "device_name": "Lab-Switch-04",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SW-DEMO-05",
+      "device_name": "Access-Switch-05",
+      "alert_count": 0
+    }
+  ],
+  "repeated_alert_devices": [
+    {
+      "device_id": "RTR-DEMO-01",
+      "device_name": "Cisco-Core-Router-01",
+      "alert_count": 2
+    }
+  ],
+  "latest_alerts": [
+    {
+      "device_id": "SRV-DEMO-01",
+      "message": "[DEMO NetPulse Hands-on 7] Device missed a health check",
+      "timestamp": "2026-12-03T12:02:48.392175Z",
+      "id": 6,
+      "device_name": "App-Server-01"
+    },
+    {
+      "device_id": "SW-DEMO-01",
+      "message": "[DEMO NetPulse Hands-on 7] Device unreachable during a check",
+      "timestamp": "2026-12-03T12:01:48.392175Z",
+      "id": 5,
+      "device_name": "Cisco-Edge-Switch-01"
+    },
+    {
+      "device_id": "RTR-DEMO-01",
+      "message": "[DEMO NetPulse Hands-on 7] Repeated connectivity interruption",
+      "timestamp": "2026-12-03T12:00:48.392175Z",
+      "id": 4,
+      "device_name": "Cisco-Core-Router-01"
+    },
+    {
+      "device_id": "RTR-401",
+      "message": "Device RTR-401 went offline.",
+      "timestamp": "2026-12-03T09:58:19.470632Z",
+      "id": 2,
+      "device_name": "Branch Router"
+    },
+    {
+      "device_id": "RTR-101",
+      "message": "Device RTR-101 went offline.",
+      "timestamp": "2026-12-03T08:52:24.556327Z",
+      "id": 1,
+      "device_name": "Branch Router"
+    }
+  ]
+}

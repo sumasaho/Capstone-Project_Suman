@@ -8,3 +8,8 @@ __pycache__/
 .vscode/
 /netpulse.db
 /netpulse.db-*
+/.backups/
+/frontend/node_modules/
+/frontend/dist/
+/NetPulse_HandsOn07_Source.zip
+*.tsbuildinfo

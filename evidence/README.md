@@ -2,6 +2,24 @@
 
 Author - **Suman Kalyan Sahoo**
 
+## Hands-on 5 searchable inventory
+
+The seed inserted 15 records and skipped all 15 when rerun. The original four devices remained. The dashboard loaded 19 devices from FastAPI, and the same inventory was present after refresh. [Seed output](hands-on-5/seed-devices.txt) · [API checks](hands-on-5/api-verification.json) · [Swagger list](hands-on-5/swagger-devices.png) · [Swagger filter](hands-on-5/swagger-filter.png) · [React dashboard](hands-on-5/dashboard.png) · [Pytest](hands-on-7/pytest.png) · [React build](hands-on-7/frontend-build.png)
+
+[![Device seed inserted 15 records and skipped 15 on the second run](hands-on-5/seed-devices.png)](hands-on-5/seed-devices.png)
+
+## Hands-on 6 React device management
+
+The React form registered `RTR-106` with HTTP `201`. The record persisted in SQLite, and repeating the registration in Swagger returned `409`. Combined search, status, and type filters left one result. Clearing the filters restored all 20 records, and the summary stayed based on the full inventory. [Registration form](hands-on-6/registration-form.png) · [Successful registration](hands-on-6/registration-success.png) · [Swagger duplicate check](hands-on-6/swagger-duplicate.png) · [Registration response](hands-on-6/registration.json) · [Cleared dashboard](hands-on-6/dashboard-cleared.png) · [React build](hands-on-7/frontend-build.png)
+
+[![React inventory narrowed to one online router with three filters](hands-on-6/combined-filters.png)](hands-on-6/combined-filters.png)
+
+## Hands-on 7 SQLite analytics
+
+SQLite reported six alerts, including the two carried forward from Hands-on 4 and four marked demo alerts. `RTR-DEMO-01` appeared in the repeated-alert results. [API response](hands-on-7/analytics.json) · [Swagger](hands-on-7/swagger-analytics.png) · [Backup, seeds, and query plans](hands-on-7/sqlite-verification.txt) · [SQLite transcript image](hands-on-7/seed-alerts.png) · [Pytest](hands-on-7/pytest.png) · [React build](hands-on-7/frontend-build.png)
+
+[![React analytics showing actual device distribution and repeated alerts](hands-on-7/analytics-dashboard.png)](hands-on-7/analytics-dashboard.png)
+
 ## Hands-on 4 structured logging and request tracing
 
 The [API walkthrough](hands-on-4/api-verification.json) verifies the existing endpoints, the request header, and the single saved alert. The [correlated JSON logs](hands-on-4/trace-verification.log) record the three events for the same PATCH.

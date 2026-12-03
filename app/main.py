@@ -12,6 +12,7 @@ from app.db.database import RequestSession, database_lifespan
 from app.logging_config import configure_logging, safe_device_id
 from app.middleware.request_id import RequestTracingMiddleware
 from app.repositories.sqlalchemy_device_repository import SQLAlchemyDeviceRepository
+from app.routes.analytics import router as analytics_router
 from app.routes.devices import create_device_router
 from app.services.device_service import (
     DeviceAlreadyExistsError,
@@ -49,6 +50,7 @@ app = TracedFastAPI(
     lifespan=lifespan,
 )
 app.include_router(create_device_router(get_device_service))
+app.include_router(analytics_router)
 
 
 @app.exception_handler(DeviceAlreadyExistsError)
