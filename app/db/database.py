@@ -20,7 +20,7 @@ def create_sqlite_engine(database_url: str = "sqlite:///./netpulse.db") -> Engin
     legacy_mode = getattr(sqlite3, "LEGACY_TRANSACTION_CONTROL", None)
     if legacy_mode is not None:
         connect_args["autocommit"] = legacy_mode
-    return create_engine(database_url, connect_args=connect_args)
+    return create_engine(database_url, connect_args=connect_args, hide_parameters=True)
 
 
 engine = create_sqlite_engine()

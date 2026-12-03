@@ -1,0 +1,9 @@
+$ python -m scripts.seed_users
+Created 2 demo users. Skipped 0 existing users.
+$ python -m scripts.seed_users
+Created 0 demo users. Skipped 2 existing users.
+devices: 20 records preserved
+alerts: 6 records preserved
+User admin: admin, active=True
+User viewer: viewer, active=True
+SQLite integrity: ok

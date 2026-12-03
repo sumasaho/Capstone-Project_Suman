@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ApiError, registerDevice } from './api'
+import { ApiError } from './api'
+import type { AuthorizedClient } from './api'
 import { deviceTypeLabels, deviceTypes } from './types'
 import type { Device, DeviceType } from './types'
 
 interface DeviceFormProps {
+  registerDevice: AuthorizedClient['registerDevice']
   onClose: () => void
   onRegistered: (device: Device) => void
 }
@@ -16,7 +18,7 @@ function isIPv4(value: string): boolean {
   ))
 }
 
-export function DeviceForm({ onClose, onRegistered }: DeviceFormProps) {
+export function DeviceForm({ registerDevice, onClose, onRegistered }: DeviceFormProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const pendingRequest = useRef<AbortController | null>(null)
   const [busy, setBusy] = useState(false)
@@ -41,8 +43,12 @@ export function DeviceForm({ onClose, onRegistered }: DeviceFormProps) {
     const ipAddress = String(data.get('ip_address') ?? '').trim()
     const deviceType = String(data.get('device_type') ?? '') as DeviceType
 
-    if (!deviceId || !name || !deviceTypes.includes(deviceType)) {
-      setError('Enter a device ID and name, and select a device type.')
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(deviceId)) {
+      setError('Use 1–64 letters, numbers, hyphens, or underscores for the device ID.')
+      return
+    }
+    if (!name || Array.from(name).length > 100 || !deviceTypes.includes(deviceType)) {
+      setError('Enter a device name of up to 100 characters and select a device type.')
       return
     }
     if (!isIPv4(ipAddress)) {
@@ -99,7 +105,7 @@ export function DeviceForm({ onClose, onRegistered }: DeviceFormProps) {
         </div>
         <fieldset disabled={busy} className="form-fields">
           <label htmlFor="reg-device-id">Device ID</label>
-          <input id="reg-device-id" name="device_id" placeholder="RTR-106" autoFocus required />
+          <input id="reg-device-id" name="device_id" placeholder="RTR-106" maxLength={64} autoFocus required />
           <label htmlFor="reg-name">Device name</label>
           <input id="reg-name" name="name" placeholder="Chennai-Edge-Router" required />
           <label htmlFor="reg-type">Device type</label>

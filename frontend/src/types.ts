@@ -57,3 +57,16 @@ export interface DeviceAnalytics {
   repeated_alert_devices: DeviceAlertCount[]
   latest_alerts: LatestAlert[]
 }
+
+export interface UserProfile {
+  id: number
+  username: string
+  role: 'admin' | 'viewer'
+  is_active: boolean
+  created_at: string
+}
+
+export interface AuthSession {
+  token: string
+  profile: UserProfile
+}

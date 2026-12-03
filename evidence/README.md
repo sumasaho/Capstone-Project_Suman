@@ -16,9 +16,27 @@ The React form registered `RTR-106` with HTTP `201`. The record persisted in SQL
 
 ## Hands-on 7 SQLite analytics
 
-SQLite reported six alerts, including the two carried forward from Hands-on 4 and four marked demo alerts. `RTR-DEMO-01` appeared in the repeated-alert results. [API response](hands-on-7/analytics.json) · [Swagger](hands-on-7/swagger-analytics.png) · [Backup, seeds, and query plans](hands-on-7/sqlite-verification.txt) · [SQLite transcript image](hands-on-7/seed-alerts.png) · [Pytest](hands-on-7/pytest.png) · [React build](hands-on-7/frontend-build.png)
+SQLite reported six alerts, including the two carried forward from Hands-on 4 and four marked demo alerts. `RTR-DEMO-01` appeared in the repeated-alert results. [API response](hands-on-7/analytics.json) · [Swagger](hands-on-7/swagger-analytics.png) · [Backup, seeds, and query plans](hands-on-7/sqlite-verification.txt) · [Git tag and source ZIP checksum](hands-on-7/git-checkpoint.txt) · [SQLite transcript image](hands-on-7/seed-alerts.png) · [Pytest](hands-on-7/pytest.png) · [React build](hands-on-7/frontend-build.png)
 
 [![React analytics showing actual device distribution and repeated alerts](hands-on-7/analytics-dashboard.png)](hands-on-7/analytics-dashboard.png)
+
+## Hands-on 8 independent Django lab
+
+The Django app seeded 15 devices across five locations. The dashboard showed 11 online and four offline. The second seed added zero records. Browser checks exercised inventory filtering and Django Admin create, read, update, and delete. All 15 Django tests passed. [Django README](../django_netpulse/README.md) · [Seed, ORM, and tests](hands-on-8/django-verification.txt) · [Admin inventory](hands-on-8/django-admin-devices.png) · [Admin Add Device](hands-on-8/django-admin-add-device.png) · [Filtered inventory](hands-on-8/django-inventory-filtered.png)
+
+[![Django dashboard showing the 15 devices and all four counts](hands-on-8/django-dashboard.png)](hands-on-8/django-dashboard.png)
+
+## Hands-on 9 authentication and secure coding
+
+The FastAPI app preserved 20 devices and six alerts. The first account seed created two active demo users, and the second skipped both. Browser verification covered sign-in, sign-out, refresh, the read-only Viewer interface, and Admin writes. The screenshots show the isolated database copy after the Admin test added a device and its offline alert, bringing that copy to 21 devices and seven alerts. The API returned `401` without valid credentials and `403` for a Viewer write. [Browser and API verification](hands-on-9/browser-verification.json) · [401 and 403 responses](hands-on-9/access-control.png) · [Account seed and roles](hands-on-9/seed-users.png) · [Backend tests](hands-on-9/pytest.png) · [React build](hands-on-9/frontend-build.png) · [Security assessment](../SECURITY_ASSESSMENT.md)
+
+[![NetPulse login page with an empty credential form](hands-on-9/login.png)](hands-on-9/login.png)
+
+[![Admin dashboard showing registration and status controls](hands-on-9/admin-dashboard.png)](hands-on-9/admin-dashboard.png)
+
+[![Viewer dashboard showing read-only inventory](hands-on-9/viewer-dashboard.png)](hands-on-9/viewer-dashboard.png)
+
+[![NetPulse dashboard at mobile width](hands-on-9/mobile-dashboard.png)](hands-on-9/mobile-dashboard.png)
 
 ## Hands-on 4 structured logging and request tracing
 

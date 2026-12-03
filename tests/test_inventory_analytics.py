@@ -1,5 +1,5 @@
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import closing
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -18,11 +18,14 @@ from scripts.seed_devices import DEMO_DEVICES, seed_devices
 
 
 @pytest.fixture
-def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+def client(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, authenticate_test_admin: Callable[[TestClient], None]
+) -> Iterator[TestClient]:
     engine = database.create_sqlite_engine(f"sqlite:///{tmp_path / 'inventory.db'}")
     monkeypatch.setattr(database, "engine", engine)
     monkeypatch.setattr(database, "SessionLocal", sessionmaker(bind=engine))
     with TestClient(app) as test_client:
+        authenticate_test_admin(test_client)
         yield test_client
 
 

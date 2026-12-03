@@ -1,7 +1,11 @@
 import { useCallback, useState } from 'react'
 import { Analytics } from './Analytics'
-import { getAnalytics, listDevices } from './api'
+import type { AuthorizedClient } from './api'
+import { AuthProvider, useAuth } from './Auth'
+import { Brand } from './Brand'
 import { DeviceForm } from './DeviceForm'
+import { LoginPage } from './LoginPage'
+import { StatusForm } from './StatusForm'
 import {
   deviceStatusLabels,
   deviceStatuses,
@@ -9,18 +13,9 @@ import {
   deviceTypes,
   emptyFilters,
 } from './types'
-import type { Device, DeviceFilters } from './types'
+import type { Device, DeviceFilters, UserProfile } from './types'
 import { useResource } from './useResource'
 import type { Resource } from './useResource'
-
-export function Brand() {
-  return (
-    <span className="brand">
-      <span className="brand-mark" aria-hidden="true"><i /><i /><i /><i /></span>
-      <span>NetPulse</span>
-    </span>
-  )
-}
 
 function Summary({ inventory }: { inventory: Resource<Device[]> }) {
   const devices = inventory.state === 'ready' ? inventory.value : null
@@ -53,9 +48,10 @@ interface InventoryProps {
   filters: DeviceFilters
   filtered: boolean
   onFilters: (filters: DeviceFilters) => void
+  onChangeStatus?: (device: Device) => void
 }
 
-function Inventory({ resource, filters, filtered, onFilters }: InventoryProps) {
+function Inventory({ resource, filters, filtered, onFilters, onChangeStatus }: InventoryProps) {
   return (
     <section id="inventory" className="panel inventory" aria-labelledby="inventory-title">
       <div className="panel-title inventory-title">
@@ -90,7 +86,7 @@ function Inventory({ resource, filters, filtered, onFilters }: InventoryProps) {
             {deviceTypes.map((type) => <option key={type} value={type}>{deviceTypeLabels[type]}</option>)}
           </select>
         </label>
-        <button type="button" className="button secondary clear-filters" onClick={() => onFilters(emptyFilters)} disabled={!filtered}>
+        <button type="button" className="button secondary clear-filters" onClick={() => onFilters(emptyFilters)} disabled={!filtered && !filters.search}>
           Clear Filters
         </button>
       </div>
@@ -111,6 +107,7 @@ function Inventory({ resource, filters, filtered, onFilters }: InventoryProps) {
                 <th scope="col">Device type</th>
                 <th scope="col">IP address</th>
                 <th scope="col">Status</th>
+                {onChangeStatus && <th scope="col">Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -121,6 +118,18 @@ function Inventory({ resource, filters, filtered, onFilters }: InventoryProps) {
                   <td><span className="type-pill">{deviceTypeLabels[device.device_type]}</span></td>
                   <td className="monospace">{device.ip_address}</td>
                   <td><span className={`device-status ${device.status}`}>{deviceStatusLabels[device.status]}</span></td>
+                  {onChangeStatus && (
+                    <td>
+                      <button
+                        className="button secondary device-action"
+                        type="button"
+                        aria-label={`Change status for ${device.name}`}
+                        onClick={() => onChangeStatus(device)}
+                      >
+                        Change status
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -131,22 +140,45 @@ function Inventory({ resource, filters, filtered, onFilters }: InventoryProps) {
   )
 }
 
-function Dashboard() {
+interface DashboardProps {
+  profile: UserProfile
+  client: AuthorizedClient
+  signOut: () => void
+}
+
+function Dashboard({ profile, client, signOut }: DashboardProps) {
   const [filters, setFilters] = useState<DeviceFilters>(emptyFilters)
   const [revision, setRevision] = useState(0)
   const [showForm, setShowForm] = useState(false)
+  const [statusDevice, setStatusDevice] = useState<Device | null>(null)
   const [notice, setNotice] = useState('')
+  const canWrite = profile.role === 'admin'
   const filtered = Boolean(filters.search.trim() || filters.status || filters.device_type)
-  const loadAll = useCallback((signal: AbortSignal) => listDevices(undefined, signal), [])
-  const loadFiltered = useCallback((signal: AbortSignal) => listDevices(filters, signal), [filters])
+  const loadAll = useCallback((signal: AbortSignal) => client.listDevices(undefined, signal), [client])
+  const loadFiltered = useCallback((signal: AbortSignal) => client.listDevices(filters, signal), [client, filters])
   const inventory = useResource(loadAll, revision)
   const filteredInventory = useResource(filtered ? loadFiltered : null, revision, 240)
-  const analytics = useResource(getAnalytics, revision)
+  const analytics = useResource(client.getAnalytics, revision)
+
+  function refresh() {
+    setRevision((value) => value + 1)
+  }
 
   function deviceRegistered(device: Device) {
     setShowForm(false)
     setNotice(`${device.name} was registered.`)
-    setRevision((value) => value + 1)
+    refresh()
+  }
+
+  function statusChanged(device: Device) {
+    setStatusDevice(null)
+    setNotice(`${device.name} is now ${device.status}.`)
+    refresh()
+  }
+
+  function openStatus(device: Device) {
+    setNotice('')
+    setStatusDevice(device)
   }
 
   return (
@@ -165,6 +197,13 @@ function Dashboard() {
             <span />
             {inventory.state === 'ready' ? 'API connected' : inventory.state === 'error' ? 'API unavailable' : 'Connecting to API'}
           </p>
+          <div className="account">
+            <div className="account-name">
+              <strong>{profile.username}</strong>
+              <span className="account-role">{canWrite ? 'Admin' : 'Viewer'}</span>
+            </div>
+            <button type="button" className="button account-button" onClick={signOut}>Log out</button>
+          </div>
         </aside>
         <main id="main" className="main">
           <header id="overview" className="page-header">
@@ -173,12 +212,12 @@ function Dashboard() {
               <p>Device inventory and offline alert activity</p>
             </div>
             <div className="header-actions">
-              <button type="button" className="button secondary" onClick={() => setRevision((value) => value + 1)}>
-                Refresh
-              </button>
-              <button type="button" className="button primary" onClick={() => { setNotice(''); setShowForm(true) }}>
-                <span className="button-plus" aria-hidden="true">+</span> Add Device
-              </button>
+              <button type="button" className="button secondary" onClick={refresh}>Refresh</button>
+              {canWrite && (
+                <button type="button" className="button primary" onClick={() => { setNotice(''); setShowForm(true) }}>
+                  <span className="button-plus" aria-hidden="true">+</span> Add Device
+                </button>
+              )}
             </div>
           </header>
           {notice && <p role="status" className="notice">{notice}</p>}
@@ -189,14 +228,35 @@ function Dashboard() {
             filters={filters}
             filtered={filtered}
             onFilters={setFilters}
+            onChangeStatus={canWrite ? openStatus : undefined}
           />
         </main>
       </div>
-      {showForm && <DeviceForm onClose={() => setShowForm(false)} onRegistered={deviceRegistered} />}
+      {canWrite && showForm && (
+        <DeviceForm
+          registerDevice={client.registerDevice}
+          onClose={() => setShowForm(false)}
+          onRegistered={deviceRegistered}
+        />
+      )}
+      {canWrite && statusDevice && (
+        <StatusForm
+          device={statusDevice}
+          updateStatus={client.updateStatus}
+          onClose={() => setStatusDevice(null)}
+          onUpdated={statusChanged}
+        />
+      )}
     </>
   )
 }
 
+function AppContent() {
+  const { session, client, signOut } = useAuth()
+  if (!session || !client) return <LoginPage />
+  return <Dashboard profile={session.profile} client={client} signOut={signOut} />
+}
+
 export function App() {
-  return <Dashboard />
+  return <AuthProvider><AppContent /></AuthProvider>
 }

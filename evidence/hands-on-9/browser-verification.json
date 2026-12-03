@@ -1,0 +1,83 @@
+{
+  "environment": "Local Uvicorn and Vite against a disposable snapshot of the NetPulse SQLite database.",
+  "authentication": {
+    "public_health": 200,
+    "missing_token": {
+      "status": 401,
+      "www_authenticate": "Bearer",
+      "response": {
+        "detail": "Invalid or missing credentials."
+      }
+    },
+    "invalid_token": {
+      "status": 401,
+      "www_authenticate": "Bearer",
+      "response": {
+        "detail": "Invalid or missing credentials."
+      }
+    },
+    "initial_protected_requests": 0,
+    "password_visibility_toggle": true,
+    "invalid_password": {
+      "status": 401,
+      "generic_feedback": true,
+      "password_field_cleared": true
+    }
+  },
+  "admin": {
+    "login": 200,
+    "profile": 200,
+    "add_device_control_visible": true,
+    "change_status_control_visible": true,
+    "registration": 201,
+    "status_update": 200,
+    "new_offline_alerts": 1,
+    "no_auth_in_web_storage_or_cookies": true,
+    "logout_cleared_dashboard": true
+  },
+  "viewer": {
+    "login": 200,
+    "profile": 200,
+    "add_device_control_visible": false,
+    "change_status_control_visible": false,
+    "read_devices": 200,
+    "read_alerts": 200,
+    "read_analytics": 200,
+    "registration_denied": {
+      "status": 403,
+      "response": {
+        "detail": "Administrator access is required."
+      }
+    },
+    "status_update_denied": {
+      "status": 403,
+      "response": {
+        "detail": "Administrator access is required."
+      }
+    },
+    "simulated_probe": 200,
+    "probe_left_inventory_and_alerts_unchanged": true,
+    "no_auth_in_web_storage_or_cookies": true,
+    "refresh_required_login": true
+  },
+  "responsive": {
+    "viewport_css_px": 390,
+    "document_width_css_px": 390,
+    "role": "viewer",
+    "page_has_horizontal_overflow": false
+  },
+  "database": {
+    "admin_writes_used_isolated_backup": true,
+    "live_counts_before_and_after": {
+      "devices": 20,
+      "alerts": 6,
+      "users": 2
+    },
+    "live_database_unchanged": true,
+    "isolated_counts_after_browser": {
+      "devices": 21,
+      "alerts": 7,
+      "users": 2
+    }
+  }
+}

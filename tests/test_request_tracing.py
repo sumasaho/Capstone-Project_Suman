@@ -1,6 +1,6 @@
 import json
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -16,7 +16,9 @@ from app.main import app, get_device_service
 
 
 @pytest.fixture
-def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+def client(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, authenticate_test_admin: Callable[[TestClient], None]
+) -> Iterator[TestClient]:
     database_path = tmp_path / "request-tracing.db"
     engine = database.create_sqlite_engine(f"sqlite:///{database_path.as_posix()}")
     monkeypatch.setattr(database, "engine", engine)
@@ -28,6 +30,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClie
     monkeypatch.setitem(app.dependency_overrides, database.get_session, override_get_session)
     try:
         with TestClient(app, raise_server_exceptions=False) as test_client:
+            authenticate_test_admin(test_client)
             yield test_client
     finally:
         engine.dispose()

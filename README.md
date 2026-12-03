@@ -2,27 +2,30 @@
 
 Author - **Suman Kalyan Sahoo**
 
-NetPulse is a FastAPI backend for registering routers, switches, and servers, tracking their reported status, and recording an alert when a device goes from online to offline. SQLite preserves devices and alerts across Uvicorn restarts. The React dashboard registers and filters devices and visualizes SQLite analytics from the live API. Structured JSON logs connect request and service events through `X-Request-ID`.
+NetPulse is a FastAPI backend for registering routers, switches, and servers, tracking their reported status, and recording an alert when a device goes from online to offline. SQLite preserves devices and alerts across Uvicorn restarts. The React dashboard registers and filters devices and visualizes SQLite analytics from the live API. Structured JSON logs connect request and service events through `X-Request-ID`. The final FastAPI app uses JWT authentication and checks the user’s current SQLite role for writes.
 
 ## Run locally
 
-Use Python 3.11 or later. Run these commands from the project root.
+Use Python 3.11 or later. From the project root, create `.env` from `.env.example` if it is absent and fill in both demo passwords locally. Each must be 12–128 characters. Use a random signing key of at least 32 bytes to keep tokens valid across server restarts.
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m uvicorn app.main:app --reload
+python -m scripts.seed_users
+python -m uvicorn app.main:app --reload --port 8001
 ```
 
 On Windows PowerShell, use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` for the first two commands.
 
 At startup, the app creates or opens `netpulse.db` in the working directory. Run Uvicorn from this directory to reuse saved data. The database and its SQLite sidecar files are Git-ignored.
 
-Open [Swagger UI](http://127.0.0.1:8000/docs) to execute requests. The [OpenAPI document](http://127.0.0.1:8000/openapi.json) describes the request and response schemas.
+Open [Swagger UI](http://127.0.0.1:8001/docs) to execute requests. The [OpenAPI document](http://127.0.0.1:8001/openapi.json) describes the request and response schemas.
 
 | Method | Path | Success | Purpose |
 | --- | --- | --- | --- |
+| POST | `/auth/login` | `200 OK` | Exchange valid local credentials for a 30-minute access token. |
+| GET | `/auth/me` | `200 OK` | Return the active account profile and role. |
 | POST | `/devices` | `201 Created` | Register a device. A duplicate ID returns `409`. |
 | GET | `/devices` | `200 OK` | List saved devices in registration order. |
 | GET | `/devices/summary` | `200 OK` | Return total, online, and offline counts and sorted unique device types. |
@@ -33,7 +36,19 @@ Open [Swagger UI](http://127.0.0.1:8000/docs) to execute requests. The [OpenAPI 
 | GET | `/analytics/devices` | `200 OK` | Return grouped device totals, alert counts, repeated alerts, and latest alerts. |
 | GET | `/health` | `200 OK` | Return `{"status":"ok"}`. |
 
-Status defaults to `online` on registration. Invalid status, device type, or IPv4 address returns `422`.
+Status defaults to `online` on registration. Invalid input returns `422` with field errors.
+
+## Sign in and verify permissions
+
+Open the React dashboard and sign in with the local demo account `admin` or `viewer` using the corresponding password from your ignored `.env`. The seed creates missing accounts and skips existing accounts. Each password is hashed with Argon2.
+
+| Request | Signed out | Viewer | Admin |
+| --- | --- | --- | --- |
+| Health, login, and local API docs | Public | Public | Public |
+| Profile, inventory, alerts, analytics, summary, and probe | `401` | Allowed | Allowed |
+| Register a device or change its status | `401` | `403` | Allowed |
+
+The React client attaches the Bearer token through the same-origin Vite API proxy and keeps it in memory. The token expires after 30 minutes. React discards the session on refresh, logout, or a `401` from the API. In Swagger, use the JSON login operation, then **Authorize** with the returned token. Use local credentials only and keep them out of logs and screenshots. See the [security assessment](SECURITY_ASSESSMENT.md).
 
 ## Run the React dashboard
 
@@ -46,7 +61,7 @@ npm run dev -- --host 127.0.0.1
 npm run build
 ```
 
-Open [the dashboard](http://127.0.0.1:5173/). Vite proxies `/api/` to FastAPI on port 8000. Set `NETPULSE_API_TARGET` when using a different backend port. The dashboard shows full-inventory totals and sends the search and filters to the backend. Add Device uses the existing registration endpoint. Registration requires an ID, name, device type, and IPv4 address. Status defaults to online.
+Open [the dashboard](http://127.0.0.1:5173/). Vite proxies `/api/` to FastAPI on port 8001. Set `NETPULSE_API_TARGET` when using a different backend port. The dashboard shows full-inventory totals and sends the search and filters to the backend. Add Device uses the existing registration endpoint. Registration requires an ID, name, device type, and IPv4 address. Status defaults to online.
 
 `GET /devices` accepts `status`, `device_type`, `search`, `limit`, and `offset`. Search matches names and IP addresses case-insensitively. Filters combine before results are ordered by device ID and paginated. An omitted limit and offset returns all matches. Offset alone uses a page size of 20. Limits must be 1–100 and offsets must be nonnegative.
 
@@ -66,7 +81,7 @@ Analytics uses `GROUP BY` for device and status totals, a left join to retain de
 
 ## Trace an offline alert
 
-1. In Swagger UI, open **POST /devices** and register a fresh router. If `RTR-401` is already present, choose an unused ID and use it throughout the walkthrough.
+1. After authorizing as an admin in Swagger UI, open **POST /devices** and register a fresh router. If `RTR-401` is already present, choose an unused ID and use it throughout the walkthrough.
 
    ```json
    {
@@ -78,11 +93,12 @@ Analytics uses `GROUP BY` for device and status totals, a left join to retain de
    }
    ```
 
-2. Change it to `offline` and send a request ID. Curl prints the response headers and body.
+2. With a local admin token in `NETPULSE_TOKEN`, change the device to `offline` and supply a request ID. Curl prints the response headers and body.
 
    ```sh
-   curl -i -X PATCH 'http://127.0.0.1:8000/devices/RTR-401/status' \
+   curl -i -X PATCH 'http://127.0.0.1:8001/devices/RTR-401/status' \
      -H 'Content-Type: application/json' \
+     -H "Authorization: Bearer $NETPULSE_TOKEN" \
      -H 'X-Request-ID: lab-trace-401' \
      -d '{"status":"offline"}'
    ```
@@ -90,8 +106,8 @@ Analytics uses `GROUP BY` for device and status totals, a left join to retain de
    In PowerShell, run the same request and read the response header.
 
    ```powershell
-   $response = Invoke-WebRequest -Uri 'http://127.0.0.1:8000/devices/RTR-401/status' `
-     -Method Patch -Headers @{'X-Request-ID'='lab-trace-401'} `
+   $response = Invoke-WebRequest -Uri 'http://127.0.0.1:8001/devices/RTR-401/status' `
+     -Method Patch -Headers @{'X-Request-ID'='lab-trace-401'; Authorization="Bearer $env:NETPULSE_TOKEN"} `
      -ContentType 'application/json' -Body '{"status":"offline"}'
    $response.Headers['X-Request-ID']
    ```
@@ -101,7 +117,8 @@ Analytics uses `GROUP BY` for device and status totals, a left join to retain de
 5. Request an unknown device to see a `404` and a `device_not_found` warning with the same ID as its completion event.
 
    ```sh
-   curl -i 'http://127.0.0.1:8000/devices/unknown-404' -H 'X-Request-ID: lab-trace-301'
+   curl -i 'http://127.0.0.1:8001/devices/unknown-404' \
+     -H "Authorization: Bearer $NETPULSE_TOKEN" -H 'X-Request-ID: lab-trace-301'
    ```
 
 Registering a device with an initial `offline` status creates zero alerts. Returning a device to `online` allows a later offline transition to create a new alert.
@@ -160,18 +177,14 @@ python -m examples.async_probe_demo
 
 The tests use temporary SQLite files and cover request IDs, JSON logs, log redaction, the one-alert rule, and rollback of both writes after a failure. The CRUD demo creates, reads, updates, and deletes a sample device in a temporary SQLite database. The public API exposes create, read, and status update operations. The async demo compares sequential and concurrent simulated probes.
 
+## Independent Django lab
+
+Hands-on 8 lives under [django_netpulse](django_netpulse/README.md). It uses Django templates, the ORM, Django Admin, and its own SQLite file. Follow its README to migrate, seed, test, and use the dashboard on port 8085.
+
 ## Submission evidence
 
-Open an image at full resolution. The [evidence README](evidence/README.md) also links to the complete transcripts, test-isolation check, and Hands-on 2 and 3 evidence.
+The [evidence README](evidence/README.md) links the screenshots and verification transcripts for each milestone. The [Hands-on 7 Git tag](https://github.com/sumasaho/Capstone_Project_1/tree/hands-on-07) marks the FastAPI and React version before sign-in was added.
 
-[![Swagger UI showing the eight existing endpoints](evidence/hands-on-4/swagger-endpoints.png)](evidence/hands-on-4/swagger-endpoints.png)
+[![NetPulse analytics dashboard using SQLite results](evidence/hands-on-7/analytics-dashboard.png)](evidence/hands-on-7/analytics-dashboard.png)
 
-[![PATCH response and JSON events linked by the same request ID](evidence/hands-on-4/request-trace.png)](evidence/hands-on-4/request-trace.png)
-
-[![One persisted offline alert after a repeated PATCH](evidence/hands-on-4/alert-persistence.png)](evidence/hands-on-4/alert-persistence.png)
-
-[![The JSON redaction test masking the fake token](evidence/hands-on-4/redaction.png)](evidence/hands-on-4/redaction.png)
-
-[![Passing Hands-on 4 pytest result](evidence/hands-on-4/pytest.png)](evidence/hands-on-4/pytest.png)
-
-[![Git output showing the Hands-on 4 implementation commit 658ff76](evidence/hands-on-4/git-commit.png)](evidence/hands-on-4/git-commit.png)
+[![NetPulse Viewer dashboard showing read-only inventory](evidence/hands-on-9/viewer-dashboard.png)](evidence/hands-on-9/viewer-dashboard.png)

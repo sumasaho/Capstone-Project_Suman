@@ -1,0 +1,3 @@
+c17fcda Complete NetPulse Hands-on 5 through 7
+hands-on-07
+94bc73a340f0f5c7e3d46b933d882c6de24884d10e4b2728a4a320868c76bbc7  NetPulse_HandsOn07_Source.zip

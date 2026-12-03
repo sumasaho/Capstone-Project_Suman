@@ -25,6 +25,7 @@ class _DeviceFields(BaseModel):
 
 
 class DeviceCreate(_DeviceFields):
+    device_id: Annotated[str, StringConstraints(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")]
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 
     model_config = ConfigDict(

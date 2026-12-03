@@ -5,7 +5,7 @@ export default defineConfig(({ mode }) => {
   const { NETPULSE_API_TARGET } = loadEnv(mode, process.cwd(), 'NETPULSE_')
   const proxy = {
     '^/api/': {
-      target: NETPULSE_API_TARGET || 'http://127.0.0.1:8000',
+      target: NETPULSE_API_TARGET || 'http://127.0.0.1:8001',
       rewrite: (path: string) => path.replace(/^\/api/, ''),
     },
   }

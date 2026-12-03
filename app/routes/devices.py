@@ -5,6 +5,7 @@ import structlog
 from fastapi import APIRouter, Depends, Query, status
 from pydantic import BaseModel
 
+from app.auth import require_admin
 from app.logging_config import safe_device_id
 from app.models import (
     AlertResponse,
@@ -29,12 +30,14 @@ def create_device_router(get_service: Callable[..., DeviceService]) -> APIRouter
     router = APIRouter()
     service_dependency = Depends(get_service)
     not_found = {404: {"model": ErrorResponse, "description": "Device not found"}}
+    forbidden = {403: {"model": ErrorResponse, "description": "Administrator access is required"}}
 
     @router.post(
         "/devices",
         response_model=DeviceResponse,
         status_code=status.HTTP_201_CREATED,
-        responses={409: {"model": ErrorResponse, "description": "Device ID already exists"}},
+        dependencies=[Depends(require_admin)],
+        responses={**forbidden, 409: {"model": ErrorResponse, "description": "Device ID already exists"}},
         summary="Register a device",
     )
     def register_device(
@@ -74,7 +77,8 @@ def create_device_router(get_service: Callable[..., DeviceService]) -> APIRouter
     @router.patch(
         "/devices/{device_id}/status",
         response_model=DeviceResponse,
-        responses=not_found,
+        dependencies=[Depends(require_admin)],
+        responses={**not_found, **forbidden},
         summary="Update device status",
     )
     def update_device_status(
