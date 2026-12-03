@@ -119,3 +119,5 @@ Open an image to view it at full resolution. The [evidence README](evidence/READ
 [![Swagger showing the same alert and timestamp after Uvicorn restarted](evidence/hands-on-3/swagger-alerts-after-restart.png)](evidence/hands-on-3/swagger-alerts-after-restart.png)
 
 [![Terminal output showing 15 passing tests](evidence/hands-on-3/pytest.png)](evidence/hands-on-3/pytest.png)
+
+[![Terminal output showing Hands-on 3 implementation commit f481d70](evidence/hands-on-3/git-commit.png)](evidence/hands-on-3/git-commit.png)

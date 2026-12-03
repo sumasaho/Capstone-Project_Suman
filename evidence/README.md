@@ -15,6 +15,7 @@ The [Swagger HTTP transcript](hands-on-3/api-verification.json) records all eigh
 | Tests and rollback | The [pytest output](hands-on-3/pytest.txt) records 15 passing tests. The [runtime verification](hands-on-3/runtime-verification.json) records identical live API responses before and after the tests and after restart. |
 | CRUD | The [CRUD demo output](hands-on-3/sqlite-crud-demo.txt) shows all four operations using a temporary SQLite file. |
 | Runtime | The [README runtime note](../README.md#python-runtime) explains Uvicorn, FastAPI, ASGI, and WSGI. |
+| Git | Implementation commit `f481d70` uses the assignment's commit message. |
 
 ### Swagger screenshots
 
@@ -41,6 +42,8 @@ Open an image at full resolution.
 ### Terminal output
 
 [![Terminal output showing 15 passing tests](hands-on-3/pytest.png)](hands-on-3/pytest.png)
+
+[![Terminal output showing Hands-on 3 implementation commit f481d70](hands-on-3/git-commit.png)](hands-on-3/git-commit.png)
 
 ## Hands-on 2 in-memory milestone
 
