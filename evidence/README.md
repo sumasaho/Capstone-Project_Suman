@@ -2,42 +2,66 @@
 
 Author - **Suman Kalyan Sahoo**
 
-The [HTTP transcript](api-verification.json) records responses from local Uvicorn processes. It covers all eight API operations, duplicate and missing IDs, invalid status, unchanged device status and alerts after the probe, and empty in-memory storage after a restart.
+## Hands-on 3 SQLite persistence
+
+The [Swagger HTTP transcript](hands-on-3/api-verification.json) records all eight operations across two Uvicorn runs against the same SQLite file.
 
 | Submission item | Recorded result |
 | --- | --- |
-| Swagger API documentation | Eight operations, including the device summary and simulated probe. |
-| Two registered devices | Router `RTR-101` and switch `SW-102` both return `201` on registration. The inventory lists both devices. |
-| Device summary | Two devices and sorted types `["router", "switch"]`. Counts change from two online to one online and one offline. |
-| One offline alert | Repeating the offline update returns the same single alert. Eight concurrent offline updates also create one alert in a separate run. |
-| Simulated probe | The probe returns `reachable: true` and `simulated: true`. The stored router status and alert list are identical before and after the request. |
-| Domain errors and validation | Duplicate ID returns `409`, missing ID returns `404`, and invalid status returns `422`. |
-| Async demo | Both runs return the same three results. The [terminal output](async-probe-demo.txt) records the elapsed times. |
-| Tests | The [pytest output](pytest.txt) shows nine passing tests. |
-| Restart and Git | The transcript's `restart` section records the empty lists and zero counts. See the [restart note](../README.md#in-memory-reset) and [Git commit history](https://github.com/sumasaho/Capstone_Project_1/commits/main/). |
+| Swagger API documentation | All eight Hands-on 2 operations remain available with the same response contracts. |
+| Two saved devices and summary | Router `RTR-101` and switch `SW-102` are registered and listed. The summary changes from two online to one online and one offline. |
+| One offline alert | Repeating the offline update returns the same single alert. The simulated probe leaves the inventory and alerts unchanged. |
+| Persistence | The device list, summary, and alert timestamp match after Uvicorn restarts. |
+| Tests and rollback | The [pytest output](hands-on-3/pytest.txt) records 15 passing tests. The [runtime verification](hands-on-3/runtime-verification.json) records identical live API responses before and after the tests and after restart. |
+| CRUD | The [CRUD demo output](hands-on-3/sqlite-crud-demo.txt) shows all four operations using a temporary SQLite file. |
+| Runtime | The [README runtime note](../README.md#python-runtime) explains Uvicorn, FastAPI, ASGI, and WSGI. |
 
-## Swagger screenshots
+### Swagger screenshots
 
-Open any image at full resolution.
+Open an image at full resolution.
 
-[![Swagger UI showing the summary and simulated probe operations](swagger-endpoints.png)](swagger-endpoints.png)
+[![Swagger UI showing eight operations](hands-on-3/swagger-endpoints.png)](hands-on-3/swagger-endpoints.png)
 
-[![Swagger response showing 201 Created for RTR-101](swagger-register-router.png)](swagger-register-router.png)
+[![Swagger showing two saved devices](hands-on-3/swagger-devices.png)](hands-on-3/swagger-devices.png)
 
-[![Swagger response showing 201 Created for SW-102](swagger-register-switch.png)](swagger-register-switch.png)
+[![Swagger summary showing both devices online](hands-on-3/swagger-summary-online.png)](hands-on-3/swagger-summary-online.png)
 
-[![Swagger response showing both registered devices](swagger-devices.png)](swagger-devices.png)
+[![Swagger summary showing one online device and one offline device](hands-on-3/swagger-summary.png)](hands-on-3/swagger-summary.png)
 
-[![Swagger summary showing both devices online](swagger-summary-online.png)](swagger-summary-online.png)
+[![Swagger showing a single offline alert](hands-on-3/swagger-alerts.png)](hands-on-3/swagger-alerts.png)
 
-[![Swagger response showing one online device and one offline device](swagger-summary.png)](swagger-summary.png)
+[![Swagger response showing the non-mutating simulated probe](hands-on-3/swagger-probe.png)](hands-on-3/swagger-probe.png)
 
-[![Swagger response showing a single offline alert](swagger-alerts.png)](swagger-alerts.png)
+[![Swagger showing both devices after Uvicorn restarted](hands-on-3/swagger-devices-after-restart.png)](hands-on-3/swagger-devices-after-restart.png)
 
-[![Swagger response showing a successful simulated probe for RTR-101](swagger-probe.png)](swagger-probe.png)
+[![Swagger showing the same single alert after Uvicorn restarted](hands-on-3/swagger-alerts-after-restart.png)](hands-on-3/swagger-alerts-after-restart.png)
 
-## Terminal output
+[![Swagger showing the same device summary after Uvicorn restarted](hands-on-3/swagger-summary-after-restart.png)](hands-on-3/swagger-summary-after-restart.png)
 
-[![Actual async demo output for three sequential and three concurrent probes](async-probe-demo.png)](async-probe-demo.png)
+### Terminal output
 
-[![Actual pytest output showing nine passing tests](pytest.png)](pytest.png)
+[![Terminal output showing 15 passing tests](hands-on-3/pytest.png)](hands-on-3/pytest.png)
+
+## Hands-on 2 in-memory milestone
+
+The earlier [HTTP transcript](api-verification.json) records the in-memory implementation and confirms its data cleared on restart. Its [pytest output](pytest.txt) records nine passing tests. The [async demo output](async-probe-demo.txt) shows identical results from sequential and concurrent runs. See the [Git commit history](https://github.com/sumasaho/Capstone_Project_1/commits/main/) for both milestones.
+
+[![Hands-on 2 Swagger endpoints](swagger-endpoints.png)](swagger-endpoints.png)
+
+[![Hands-on 2 Swagger router registration](swagger-register-router.png)](swagger-register-router.png)
+
+[![Hands-on 2 Swagger switch registration](swagger-register-switch.png)](swagger-register-switch.png)
+
+[![Hands-on 2 Swagger inventory](swagger-devices.png)](swagger-devices.png)
+
+[![Hands-on 2 Swagger summary with two devices online](swagger-summary-online.png)](swagger-summary-online.png)
+
+[![Hands-on 2 Swagger summary with one offline device](swagger-summary.png)](swagger-summary.png)
+
+[![Hands-on 2 Swagger offline alert](swagger-alerts.png)](swagger-alerts.png)
+
+[![Hands-on 2 simulated probe](swagger-probe.png)](swagger-probe.png)
+
+[![Hands-on 2 async probe demo](async-probe-demo.png)](async-probe-demo.png)
+
+[![Hands-on 2 pytest result](pytest.png)](pytest.png)

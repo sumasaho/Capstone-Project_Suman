@@ -1,4 +1,7 @@
-from fastapi import APIRouter, status
+from collections.abc import Callable
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel
 
 from app.models import (
@@ -17,8 +20,9 @@ class ErrorResponse(BaseModel):
     detail: str
 
 
-def create_device_router(service: DeviceService) -> APIRouter:
+def create_device_router(get_service: Callable[..., DeviceService]) -> APIRouter:
     router = APIRouter()
+    service_dependency = Depends(get_service)
     not_found = {404: {"model": ErrorResponse, "description": "Device not found"}}
 
     @router.post(
@@ -28,11 +32,15 @@ def create_device_router(service: DeviceService) -> APIRouter:
         responses={409: {"model": ErrorResponse, "description": "Device ID already exists"}},
         summary="Register a device",
     )
-    def register_device(device: DeviceCreate) -> DeviceResponse:
+    def register_device(
+        device: DeviceCreate, service: Annotated[DeviceService, service_dependency]
+    ) -> DeviceResponse:
         return service.register(device)
 
     @router.get("/devices", response_model=list[DeviceResponse], summary="List devices")
-    def list_devices() -> list[DeviceResponse]:
+    def list_devices(
+        service: Annotated[DeviceService, service_dependency],
+    ) -> list[DeviceResponse]:
         return service.list()
 
     @router.get(
@@ -40,7 +48,9 @@ def create_device_router(service: DeviceService) -> APIRouter:
         response_model=DeviceSummaryResponse,
         summary="Summarize registered devices",
     )
-    def get_device_summary() -> DeviceSummaryResponse:
+    def get_device_summary(
+        service: Annotated[DeviceService, service_dependency]
+    ) -> DeviceSummaryResponse:
         return service.get_device_summary()
 
     @router.get(
@@ -49,7 +59,9 @@ def create_device_router(service: DeviceService) -> APIRouter:
         responses=not_found,
         summary="Get a device",
     )
-    def get_device(device_id: str) -> DeviceResponse:
+    def get_device(
+        device_id: str, service: Annotated[DeviceService, service_dependency]
+    ) -> DeviceResponse:
         return service.get_device(device_id)
 
     @router.patch(
@@ -58,8 +70,17 @@ def create_device_router(service: DeviceService) -> APIRouter:
         responses=not_found,
         summary="Update device status",
     )
-    def update_device_status(device_id: str, update: StatusUpdate) -> DeviceResponse:
+    def update_device_status(
+        device_id: str,
+        update: StatusUpdate,
+        service: Annotated[DeviceService, service_dependency],
+    ) -> DeviceResponse:
         return service.update_status(device_id, update)
+
+    def find_probe_device_id(
+        device_id: str, service: Annotated[DeviceService, service_dependency]
+    ) -> str:
+        return service.get_device(device_id).device_id
 
     @router.get(
         "/devices/{device_id}/probe",
@@ -67,12 +88,13 @@ def create_device_router(service: DeviceService) -> APIRouter:
         responses=not_found,
         summary="Simulate a device probe",
     )
-    async def probe_device(device_id: str) -> dict[str, str | bool]:
-        service.get_device(device_id)
-        return await simulate_device_probe(device_id)
+    async def probe_device(
+        existing_device_id: Annotated[str, Depends(find_probe_device_id)]
+    ) -> dict[str, str | bool]:
+        return await simulate_device_probe(existing_device_id)
 
     @router.get("/alerts", response_model=list[AlertResponse], summary="List offline alerts")
-    def list_alerts() -> list[AlertResponse]:
+    def list_alerts(service: Annotated[DeviceService, service_dependency]) -> list[AlertResponse]:
         return service.list_alerts()
 
     return router

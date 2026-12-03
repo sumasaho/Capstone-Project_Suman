@@ -4,7 +4,8 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from app.repositories.device_repository import InMemoryDeviceRepository
+from app.db.database import RequestSession, database_lifespan
+from app.repositories.sqlalchemy_device_repository import SQLAlchemyDeviceRepository
 from app.routes.devices import create_device_router
 from app.services.device_service import (
     DeviceAlreadyExistsError,
@@ -17,8 +18,16 @@ class HealthResponse(BaseModel):
     status: Literal["ok"]
 
 
-app = FastAPI(title="NetPulse", description="Device inventory and offline alerts.")
-app.include_router(create_device_router(DeviceService(InMemoryDeviceRepository())))
+def get_device_service(session: RequestSession) -> DeviceService:
+    return DeviceService(SQLAlchemyDeviceRepository(session))
+
+
+app = FastAPI(
+    title="NetPulse",
+    description="Device inventory and offline alerts.",
+    lifespan=database_lifespan,
+)
+app.include_router(create_device_router(get_device_service))
 
 
 @app.exception_handler(DeviceAlreadyExistsError)

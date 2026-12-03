@@ -1,0 +1,4 @@
+Create: inserted and committed DEMO-001.
+Read: found Demo Switch with status offline.
+Update: saved the new online status.
+Delete: confirmed DEMO-001 is absent in a fresh session.

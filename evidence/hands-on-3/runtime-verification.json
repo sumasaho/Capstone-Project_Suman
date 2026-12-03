@@ -1,0 +1,25 @@
+{
+  "database": "netpulse.db",
+  "database_created_on_startup": true,
+  "tables_verified": [
+    "devices",
+    "alerts"
+  ],
+  "api_operations_match_hands_on_2": 8,
+  "identical_before_and_after_tests": [
+    "/devices",
+    "/devices/summary",
+    "/alerts"
+  ],
+  "identical_after_restart": [
+    "/devices",
+    "/devices/summary",
+    "/alerts"
+  ],
+  "device_count": 2,
+  "alert_count": 1,
+  "uvicorn_pids": {
+    "before": 38985,
+    "after": 38994
+  }
+}

@@ -1,0 +1,483 @@
+{
+  "walkthrough": "Hands-on 3 SQLite persistence",
+  "base_url": "http://127.0.0.1:8013",
+  "database": {
+    "filename": "netpulse.db",
+    "location": "Isolated working directory inside the project",
+    "created_at_startup": true
+  },
+  "openapi_operations": {
+    "GET /devices": [
+      "200"
+    ],
+    "POST /devices": [
+      "201",
+      "409",
+      "422"
+    ],
+    "GET /devices/summary": [
+      "200"
+    ],
+    "GET /devices/{device_id}": [
+      "200",
+      "404",
+      "422"
+    ],
+    "PATCH /devices/{device_id}/status": [
+      "200",
+      "404",
+      "422"
+    ],
+    "GET /devices/{device_id}/probe": [
+      "200",
+      "404",
+      "422"
+    ],
+    "GET /alerts": [
+      "200"
+    ],
+    "GET /health": [
+      "200"
+    ]
+  },
+  "requests": [
+    {
+      "description": "Health before changes",
+      "server_pid": 38923,
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:13 GMT",
+      "response": {
+        "status": "ok"
+      }
+    },
+    {
+      "description": "Empty inventory in fresh SQLite database",
+      "server_pid": 38923,
+      "method": "GET",
+      "path": "/devices",
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:13 GMT",
+      "response": []
+    },
+    {
+      "description": "Register the branch router",
+      "server_pid": 38923,
+      "method": "POST",
+      "path": "/devices",
+      "request": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "online"
+      },
+      "status": 201,
+      "response_date": "Thu, 03 Dec 2026 08:52:14 GMT",
+      "response": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "online"
+      }
+    },
+    {
+      "description": "Register the floor switch",
+      "server_pid": 38923,
+      "method": "POST",
+      "path": "/devices",
+      "request": {
+        "device_id": "SW-102",
+        "name": "Floor Switch",
+        "device_type": "switch",
+        "ip_address": "192.168.10.2",
+        "status": "online"
+      },
+      "status": 201,
+      "response_date": "Thu, 03 Dec 2026 08:52:15 GMT",
+      "response": {
+        "device_id": "SW-102",
+        "name": "Floor Switch",
+        "device_type": "switch",
+        "ip_address": "192.168.10.2",
+        "status": "online"
+      }
+    },
+    {
+      "description": "Read back the router",
+      "server_pid": 38923,
+      "method": "GET",
+      "path": "/devices/RTR-101",
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:16 GMT",
+      "response": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "online"
+      }
+    },
+    {
+      "description": "Both devices online",
+      "server_pid": 38923,
+      "method": "GET",
+      "path": "/devices/summary",
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:17 GMT",
+      "response": {
+        "total_devices": 2,
+        "online_count": 2,
+        "offline_count": 0,
+        "device_types": [
+          "router",
+          "switch"
+        ]
+      },
+      "screenshot": "swagger-summary-online.png"
+    },
+    {
+      "description": "Update the router to offline",
+      "server_pid": 38923,
+      "method": "PATCH",
+      "path": "/devices/RTR-101/status",
+      "request": {
+        "status": "offline"
+      },
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:17 GMT",
+      "response": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "offline"
+      }
+    },
+    {
+      "description": "One alert after the status transition",
+      "server_pid": 38923,
+      "method": "GET",
+      "path": "/alerts",
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:17 GMT",
+      "response": [
+        {
+          "device_id": "RTR-101",
+          "message": "Device RTR-101 went offline.",
+          "timestamp": "2026-12-03T08:52:17.623347Z"
+        }
+      ]
+    },
+    {
+      "description": "Repeat the offline status update",
+      "server_pid": 38923,
+      "method": "PATCH",
+      "path": "/devices/RTR-101/status",
+      "request": {
+        "status": "offline"
+      },
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:18 GMT",
+      "response": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "offline"
+      }
+    },
+    {
+      "description": "Same alert after the repeated update",
+      "server_pid": 38923,
+      "method": "GET",
+      "path": "/alerts",
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:18 GMT",
+      "response": [
+        {
+          "device_id": "RTR-101",
+          "message": "Device RTR-101 went offline.",
+          "timestamp": "2026-12-03T08:52:17.623347Z"
+        }
+      ],
+      "screenshot": "swagger-alerts.png"
+    },
+    {
+      "description": "One online device and one offline device",
+      "server_pid": 38923,
+      "method": "GET",
+      "path": "/devices/summary",
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:18 GMT",
+      "response": {
+        "total_devices": 2,
+        "online_count": 1,
+        "offline_count": 1,
+        "device_types": [
+          "router",
+          "switch"
+        ]
+      },
+      "screenshot": "swagger-summary.png"
+    },
+    {
+      "description": "Reject a duplicate device ID",
+      "server_pid": 38923,
+      "method": "POST",
+      "path": "/devices",
+      "request": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "online"
+      },
+      "status": 409,
+      "response_date": "Thu, 03 Dec 2026 08:52:18 GMT",
+      "response": {
+        "detail": "Device 'RTR-101' already exists."
+      }
+    },
+    {
+      "description": "Locate an unknown device",
+      "server_pid": 38923,
+      "method": "GET",
+      "path": "/devices/MISSING",
+      "status": 404,
+      "response_date": "Thu, 03 Dec 2026 08:52:18 GMT",
+      "response": {
+        "detail": "Device 'MISSING' was not found."
+      }
+    },
+    {
+      "description": "Reject a status change for an unknown device",
+      "server_pid": 38923,
+      "method": "PATCH",
+      "path": "/devices/MISSING/status",
+      "request": {
+        "status": "offline"
+      },
+      "status": 404,
+      "response_date": "Thu, 03 Dec 2026 08:52:18 GMT",
+      "response": {
+        "detail": "Device 'MISSING' was not found."
+      }
+    },
+    {
+      "description": "Reject a probe for an unknown device",
+      "server_pid": 38923,
+      "method": "GET",
+      "path": "/devices/MISSING/probe",
+      "status": 404,
+      "response_date": "Thu, 03 Dec 2026 08:52:19 GMT",
+      "response": {
+        "detail": "Device 'MISSING' was not found."
+      }
+    },
+    {
+      "description": "Reject an invalid status",
+      "server_pid": 38923,
+      "method": "PATCH",
+      "path": "/devices/RTR-101/status",
+      "request": {
+        "status": "unknown"
+      },
+      "status": 422,
+      "response_date": "Thu, 03 Dec 2026 08:52:19 GMT",
+      "response": {
+        "detail": [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "status"
+            ],
+            "msg": "Input should be 'online' or 'offline'",
+            "input": "unknown",
+            "ctx": {
+              "expected": "'online' or 'offline'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "Run the simulated probe",
+      "server_pid": 38923,
+      "method": "GET",
+      "path": "/devices/RTR-101/probe",
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:19 GMT",
+      "response": {
+        "device_id": "RTR-101",
+        "reachable": true,
+        "simulated": true
+      },
+      "screenshot": "swagger-probe.png"
+    },
+    {
+      "description": "Both stored devices after the probe",
+      "server_pid": 38923,
+      "method": "GET",
+      "path": "/devices",
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:20 GMT",
+      "response": [
+        {
+          "device_id": "RTR-101",
+          "name": "Branch Router",
+          "device_type": "router",
+          "ip_address": "192.168.10.1",
+          "status": "offline"
+        },
+        {
+          "device_id": "SW-102",
+          "name": "Floor Switch",
+          "device_type": "switch",
+          "ip_address": "192.168.10.2",
+          "status": "online"
+        }
+      ],
+      "screenshot": "swagger-devices.png"
+    },
+    {
+      "description": "Same stored alert after the probe",
+      "server_pid": 38923,
+      "method": "GET",
+      "path": "/alerts",
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:20 GMT",
+      "response": [
+        {
+          "device_id": "RTR-101",
+          "message": "Device RTR-101 went offline.",
+          "timestamp": "2026-12-03T08:52:17.623347Z"
+        }
+      ]
+    },
+    {
+      "description": "Health after restarting Uvicorn",
+      "server_pid": 38981,
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:22 GMT",
+      "response": {
+        "status": "ok"
+      }
+    },
+    {
+      "description": "Same two devices after restarting Uvicorn",
+      "server_pid": 38981,
+      "method": "GET",
+      "path": "/devices",
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:22 GMT",
+      "response": [
+        {
+          "device_id": "RTR-101",
+          "name": "Branch Router",
+          "device_type": "router",
+          "ip_address": "192.168.10.1",
+          "status": "offline"
+        },
+        {
+          "device_id": "SW-102",
+          "name": "Floor Switch",
+          "device_type": "switch",
+          "ip_address": "192.168.10.2",
+          "status": "online"
+        }
+      ],
+      "screenshot": "swagger-devices-after-restart.png"
+    },
+    {
+      "description": "Same alert after restarting Uvicorn",
+      "server_pid": 38981,
+      "method": "GET",
+      "path": "/alerts",
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:22 GMT",
+      "response": [
+        {
+          "device_id": "RTR-101",
+          "message": "Device RTR-101 went offline.",
+          "timestamp": "2026-12-03T08:52:17.623347Z"
+        }
+      ],
+      "screenshot": "swagger-alerts-after-restart.png"
+    },
+    {
+      "description": "Persisted summary after restarting Uvicorn",
+      "server_pid": 38981,
+      "method": "GET",
+      "path": "/devices/summary",
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:23 GMT",
+      "response": {
+        "total_devices": 2,
+        "online_count": 1,
+        "offline_count": 1,
+        "device_types": [
+          "router",
+          "switch"
+        ]
+      },
+      "screenshot": "swagger-summary-after-restart.png"
+    },
+    {
+      "description": "Run the simulated probe after the restart",
+      "server_pid": 38981,
+      "method": "GET",
+      "path": "/devices/RTR-101/probe",
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:23 GMT",
+      "response": {
+        "device_id": "RTR-101",
+        "reachable": true,
+        "simulated": true
+      }
+    },
+    {
+      "description": "Same router status after the second probe",
+      "server_pid": 38981,
+      "method": "GET",
+      "path": "/devices/RTR-101",
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:23 GMT",
+      "response": {
+        "device_id": "RTR-101",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.1",
+        "status": "offline"
+      }
+    },
+    {
+      "description": "Same alert after the second probe",
+      "server_pid": 38981,
+      "method": "GET",
+      "path": "/alerts",
+      "status": 200,
+      "response_date": "Thu, 03 Dec 2026 08:52:24 GMT",
+      "response": [
+        {
+          "device_id": "RTR-101",
+          "message": "Device RTR-101 went offline.",
+          "timestamp": "2026-12-03T08:52:17.623347Z"
+        }
+      ]
+    }
+  ],
+  "restart": {
+    "original_uvicorn_pid": 38923,
+    "restarted_uvicorn_pid": 38981,
+    "same_database_file": true,
+    "devices_unchanged": true,
+    "alerts_unchanged": true,
+    "summary_unchanged": true
+  }
+}
