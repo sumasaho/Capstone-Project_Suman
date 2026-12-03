@@ -13,6 +13,7 @@ The [API walkthrough](hands-on-4/api-verification.json) verifies the existing en
 | Alert persistence | The first status change creates one alert. Repeating it leaves the saved alert count unchanged. |
 | Redaction | The [rendered JSON](hands-on-4/redaction.json) contains `"token": "***"` and preserves the sample device ID. |
 | Tests | The [pytest output](hands-on-4/pytest.txt) shows the passing suite. The [test-isolation check](hands-on-4/test-isolation.json) records identical live API data and SQLite contents before and after pytest. |
+| Git | The terminal records implementation commit `658ff76`. |
 
 [![Swagger UI showing the eight existing NetPulse operations](hands-on-4/swagger-endpoints.png)](hands-on-4/swagger-endpoints.png)
 
@@ -23,6 +24,8 @@ The [API walkthrough](hands-on-4/api-verification.json) verifies the existing en
 [![Redaction test and actual masked JSON event](hands-on-4/redaction.png)](hands-on-4/redaction.png)
 
 [![Passing Hands-on 4 pytest output](hands-on-4/pytest.png)](hands-on-4/pytest.png)
+
+[![Git output showing the Hands-on 4 implementation commit 658ff76](hands-on-4/git-commit.png)](hands-on-4/git-commit.png)
 
 ## Hands-on 3 SQLite persistence
 

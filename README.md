@@ -143,3 +143,5 @@ Open an image at full resolution. The [evidence README](evidence/README.md) also
 [![The JSON redaction test masking the fake token](evidence/hands-on-4/redaction.png)](evidence/hands-on-4/redaction.png)
 
 [![Passing Hands-on 4 pytest result](evidence/hands-on-4/pytest.png)](evidence/hands-on-4/pytest.png)
+
+[![Git output showing the Hands-on 4 implementation commit 658ff76](evidence/hands-on-4/git-commit.png)](evidence/hands-on-4/git-commit.png)
