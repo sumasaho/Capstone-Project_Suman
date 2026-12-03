@@ -1,0 +1,16 @@
+{
+  "baseline_commit": "91ab4dc",
+  "baseline_operations_verified": 8,
+  "baseline_records_survived_restart": true,
+  "hands_on_3_records_preserved": true,
+  "hands_on_4_api_response_contracts_equal_baseline": true,
+  "matching_api_responses_before_and_after_pytest": [
+    "/health",
+    "/devices",
+    "/devices/summary",
+    "/alerts"
+  ],
+  "live_database_unchanged_during_tests": true,
+  "live_devices_count": 4,
+  "live_alert_count": 2
+}

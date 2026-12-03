@@ -1,0 +1,264 @@
+{
+  "walkthrough": "Hands-on 4 request tracing",
+  "base_url": "http://127.0.0.1:8000",
+  "openapi_operations": {
+    "GET /devices": [
+      "200"
+    ],
+    "POST /devices": [
+      "201",
+      "409",
+      "422"
+    ],
+    "GET /devices/summary": [
+      "200"
+    ],
+    "GET /devices/{device_id}": [
+      "200",
+      "404",
+      "422"
+    ],
+    "PATCH /devices/{device_id}/status": [
+      "200",
+      "404",
+      "422"
+    ],
+    "GET /devices/{device_id}/probe": [
+      "200",
+      "404",
+      "422"
+    ],
+    "GET /alerts": [
+      "200"
+    ],
+    "GET /health": [
+      "200"
+    ]
+  },
+  "requests": [
+    {
+      "description": "Health with generated request ID",
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "request_id": "e19d719d86104ee580e834591882f293",
+      "response": {
+        "status": "ok"
+      }
+    },
+    {
+      "description": "Health echoes safe supplied ID",
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "request_id": "lab-trace-101",
+      "response": {
+        "status": "ok"
+      }
+    },
+    {
+      "description": "Health replaces an invalid supplied ID",
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "request_id": "4c0949da1d0a4fb89ca7374a2b666a82",
+      "response": {
+        "status": "ok"
+      }
+    },
+    {
+      "description": "Register a fresh sample device in Swagger UI",
+      "method": "POST",
+      "path": "/devices",
+      "status": 201,
+      "request_id": "3937441fa23e43c2a2ab119d5191a7ce",
+      "response": {
+        "device_id": "RTR-401",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.41",
+        "status": "online"
+      }
+    },
+    {
+      "description": "Register a fresh sample device in Swagger UI",
+      "method": "POST",
+      "path": "/devices",
+      "status": 201,
+      "request_id": "409348d5f9524f9e953b4630623366c6",
+      "response": {
+        "device_id": "SW-402",
+        "name": "Floor Switch",
+        "device_type": "switch",
+        "ip_address": "192.168.10.42",
+        "status": "online"
+      }
+    },
+    {
+      "description": "Summary after Swagger registrations",
+      "method": "GET",
+      "path": "/devices/summary",
+      "status": 200,
+      "request_id": "ef7a36f96f874a6197d9b7731d7990bc",
+      "response": {
+        "total_devices": 4,
+        "online_count": 3,
+        "offline_count": 1,
+        "device_types": [
+          "router",
+          "switch"
+        ]
+      }
+    },
+    {
+      "description": "Request an unknown device and obtain the domain warning",
+      "method": "GET",
+      "path": "/devices/unknown-404",
+      "status": 404,
+      "request_id": "lab-trace-301",
+      "response": {
+        "detail": "Device 'unknown-404' was not found."
+      }
+    },
+    {
+      "description": "Set registered router offline with a supplied request ID",
+      "method": "PATCH",
+      "path": "/devices/RTR-401/status",
+      "status": 200,
+      "request_id": "lab-trace-401",
+      "response": {
+        "device_id": "RTR-401",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.41",
+        "status": "offline"
+      }
+    },
+    {
+      "description": "Lab router alert after offline status change",
+      "method": "GET",
+      "path": "/alerts",
+      "status": 200,
+      "request_id": "000216e40e544841ab95adf6fbc5b656",
+      "response": [
+        {
+          "device_id": "RTR-401",
+          "message": "Device RTR-401 went offline.",
+          "timestamp": "2026-12-03T09:58:19.470632Z"
+        }
+      ]
+    },
+    {
+      "description": "Repeat the offline update with a separate request ID",
+      "method": "PATCH",
+      "path": "/devices/RTR-401/status",
+      "status": 200,
+      "request_id": "lab-trace-401-repeat",
+      "response": {
+        "device_id": "RTR-401",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.41",
+        "status": "offline"
+      }
+    },
+    {
+      "description": "Same persisted alert after repeated offline update",
+      "method": "GET",
+      "path": "/alerts",
+      "status": 200,
+      "request_id": "57cb5505a7304ad499ba4d316b81775b",
+      "response": [
+        {
+          "device_id": "RTR-401",
+          "message": "Device RTR-401 went offline.",
+          "timestamp": "2026-12-03T09:58:19.470632Z"
+        }
+      ]
+    },
+    {
+      "description": "Simulated probe after the offline update",
+      "method": "GET",
+      "path": "/devices/RTR-401/probe",
+      "status": 200,
+      "request_id": "5861f93a8a7346e49f4351abcf19dcc3",
+      "response": {
+        "device_id": "RTR-401",
+        "reachable": true,
+        "simulated": true
+      }
+    },
+    {
+      "description": "Device read after the probe",
+      "method": "GET",
+      "path": "/devices/RTR-401",
+      "status": 200,
+      "request_id": "568885b532da4fa19492a08940356b27",
+      "response": {
+        "device_id": "RTR-401",
+        "name": "Branch Router",
+        "device_type": "router",
+        "ip_address": "192.168.10.41",
+        "status": "offline"
+      }
+    },
+    {
+      "description": "Same persisted alert after the probe",
+      "method": "GET",
+      "path": "/alerts",
+      "status": 200,
+      "request_id": "d6a5b569cf004944be159db8ce9d344b",
+      "response": [
+        {
+          "device_id": "RTR-401",
+          "message": "Device RTR-401 went offline.",
+          "timestamp": "2026-12-03T09:58:19.470632Z"
+        }
+      ]
+    },
+    {
+      "description": "Summary counts after status update and probe",
+      "method": "GET",
+      "path": "/devices/summary",
+      "status": 200,
+      "request_id": "64fe41810ad34034bdda27fe92cb8c32",
+      "response": {
+        "total_devices": 4,
+        "online_count": 2,
+        "offline_count": 2,
+        "device_types": [
+          "router",
+          "switch"
+        ]
+      }
+    }
+  ],
+  "existing_data": {
+    "initial_device_count": 2,
+    "initial_alert_count": 1,
+    "previous_devices_unchanged": true,
+    "previous_alerts_unchanged": true
+  },
+  "lab_devices": [
+    "RTR-401",
+    "SW-402"
+  ],
+  "trace": {
+    "supplied_request_id": "lab-trace-401",
+    "response_request_id": "lab-trace-401",
+    "event_names": [
+      "device_status_changed",
+      "offline_alert_created",
+      "request_completed"
+    ],
+    "repeated_patch_request_id": "lab-trace-401-repeat",
+    "alert_count_after_first_patch": 1,
+    "alert_count_after_repeated_patch": 1,
+    "alert_unchanged_after_probe": true,
+    "lab_alert": {
+      "device_id": "RTR-401",
+      "message": "Device RTR-401 went offline.",
+      "timestamp": "2026-12-03T09:58:19.470632Z"
+    }
+  }
+}

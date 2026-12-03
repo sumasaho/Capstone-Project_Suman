@@ -2,6 +2,28 @@
 
 Author - **Suman Kalyan Sahoo**
 
+## Hands-on 4 structured logging and request tracing
+
+The [API walkthrough](hands-on-4/api-verification.json) verifies the existing endpoints, the request header, and the single saved alert. The [correlated JSON logs](hands-on-4/trace-verification.log) record the three events for the same PATCH.
+
+| Submission item | Recorded result |
+| --- | --- |
+| Existing endpoints | Swagger lists all eight API operations from Hands-on 3. |
+| Request correlation | The PATCH response returns the same request ID as the status change, alert creation, and completion events. |
+| Alert persistence | The first status change creates one alert. Repeating it leaves the saved alert count unchanged. |
+| Redaction | The [rendered JSON](hands-on-4/redaction.json) contains `"token": "***"` and preserves the sample device ID. |
+| Tests | The [pytest output](hands-on-4/pytest.txt) shows the passing suite. The [test-isolation check](hands-on-4/test-isolation.json) records identical live API data and SQLite contents before and after pytest. |
+
+[![Swagger UI showing the eight existing NetPulse operations](hands-on-4/swagger-endpoints.png)](hands-on-4/swagger-endpoints.png)
+
+[![PATCH response and JSON events with the same request ID](hands-on-4/request-trace.png)](hands-on-4/request-trace.png)
+
+[![One persisted offline alert before and after the repeated PATCH](hands-on-4/alert-persistence.png)](hands-on-4/alert-persistence.png)
+
+[![Redaction test and actual masked JSON event](hands-on-4/redaction.png)](hands-on-4/redaction.png)
+
+[![Passing Hands-on 4 pytest output](hands-on-4/pytest.png)](hands-on-4/pytest.png)
+
 ## Hands-on 3 SQLite persistence
 
 The [Swagger HTTP transcript](hands-on-3/api-verification.json) records all eight operations across two Uvicorn runs against the same SQLite file.

@@ -2,7 +2,7 @@
 
 Author - **Suman Kalyan Sahoo**
 
-NetPulse is a FastAPI backend for registering routers, switches, and servers, tracking their reported status, and recording an alert when a device goes from online to offline. Hands-on 3 stores devices and alerts in SQLite. Inventory, status, and alert history survive a Uvicorn restart.
+NetPulse is a FastAPI backend for registering routers, switches, and servers, tracking their reported status, and recording an alert when a device goes from online to offline. SQLite preserves devices and alerts across Uvicorn restarts. Hands-on 4 adds structured JSON logging and an `X-Request-ID` response header for tracing requests across the API and service.
 
 ## Run locally
 
@@ -34,42 +34,70 @@ Open [Swagger UI](http://127.0.0.1:8000/docs) to execute requests. The [OpenAPI 
 
 Status defaults to `online` on registration. Invalid status, device type, or IPv4 address returns `422`.
 
-## Verify persistence in Swagger UI
+## Trace an offline alert
 
-1. With an empty lab database, open **POST /devices**, select **Try it out**, and submit each request separately. Expect `201 Created` for both. If these IDs already exist, use fresh IDs and compare the change in counts against your existing inventory.
+1. In Swagger UI, open **POST /devices** and register a fresh router. If `RTR-401` is already present, choose an unused ID and use it throughout the walkthrough.
 
    ```json
    {
-     "device_id": "RTR-101",
+     "device_id": "RTR-401",
      "name": "Branch Router",
      "device_type": "router",
-     "ip_address": "192.168.10.1",
+     "ip_address": "192.168.10.41",
      "status": "online"
    }
    ```
 
-   ```json
-   {
-     "device_id": "SW-102",
-     "name": "Floor Switch",
-     "device_type": "switch",
-     "ip_address": "192.168.10.2",
-     "status": "online"
-   }
+2. Change it to `offline` and send a request ID. Curl prints the response headers and body.
+
+   ```sh
+   curl -i -X PATCH 'http://127.0.0.1:8000/devices/RTR-401/status' \
+     -H 'Content-Type: application/json' \
+     -H 'X-Request-ID: lab-trace-401' \
+     -d '{"status":"offline"}'
    ```
 
-2. Execute **GET /devices** and **GET /devices/{device_id}** to read the saved records. **GET /devices/summary** reports two online devices and types `["router", "switch"]` for the empty-start walkthrough.
-3. In **PATCH /devices/{device_id}/status**, enter `RTR-101` and submit `{"status":"offline"}`. The summary now reports one online and one offline device. **GET /alerts** shows one new alert. Repeating the offline PATCH leaves the alert list unchanged.
-4. Execute **GET /devices/{device_id}/probe** for `RTR-101`. The response returns `{"device_id":"RTR-101","reachable":true,"simulated":true}`. The router stays offline and the alert list is unchanged.
-5. Stop and restart Uvicorn from the same project root. Repeat **GET /devices**, **GET /devices/summary**, and **GET /alerts**. The original records, counts, and alert timestamp are still present.
+   In PowerShell, run the same request and read the response header.
 
-Registering a device with an initial `offline` status creates zero alerts. Setting a device back to `online` allows a later change to `offline` to create a new alert.
+   ```powershell
+   $response = Invoke-WebRequest -Uri 'http://127.0.0.1:8000/devices/RTR-401/status' `
+     -Method Patch -Headers @{'X-Request-ID'='lab-trace-401'} `
+     -ContentType 'application/json' -Body '{"status":"offline"}'
+   $response.Headers['X-Request-ID']
+   ```
+
+3. Verify the `200` response includes `X-Request-ID: lab-trace-401`. Find that value in the console and check the `device_status_changed`, `offline_alert_created`, and `request_completed` events.
+4. Call **GET /alerts** and check for one new alert for the router. Repeat the offline PATCH and check that the same alert is still the only one for that device. **GET /devices/summary** still reflects the saved inventory, and **GET /devices/{device_id}/probe** leaves the status and alerts unchanged.
+5. Request an unknown device to see a `404` and a `device_not_found` warning with the same ID as its completion event.
+
+   ```sh
+   curl -i 'http://127.0.0.1:8000/devices/unknown-404' -H 'X-Request-ID: lab-trace-301'
+   ```
+
+Registering a device with an initial `offline` status creates zero alerts. Returning a device to `online` allows a later offline transition to create a new alert.
+
+## Structured logging
+
+`request_id` identifies the HTTP request across its response and log events. A supplied `X-Request-ID` is accepted if it contains 1–64 ASCII letters, digits, underscores, or hyphens. NetPulse generates a 32-character hex ID when the header is absent or invalid. `device_id` identifies the saved asset and can appear across many requests.
+
+Application events go to stdout as one JSON object per line. Each event includes `event`, `level`, and an ISO UTC `timestamp`. Request events add `request_id`. Device events include a safe `device_id`, and `request_completed` includes `method`, `path`, `status_code`, and `duration_ms`.
+
+| Level | Examples |
+| --- | --- |
+| INFO | Registration requested, device registered, status changed, offline alert created, and request completed. |
+| WARNING | Known domain errors such as a missing device or duplicate ID. The warning includes `error_type`. |
+| ERROR | Unexpected errors. The application logs the exception type and stack locations. |
+
+Use the final `request_completed.status_code` to confirm the request outcome. Business events record progress as changes are staged. The request-scoped session commits successful writes before the response is sent.
+
+NetPulse logs a route template when available and omits query strings and request bodies from its JSON events. The redaction processor masks the values of top-level `password`, `token`, `api_key`, `authorization`, and `secret` fields regardless of case. Treat it as a fallback and keep credentials, personal data, entire payloads, and nested sensitive objects out of logs. Uvicorn also emits its own plain-text diagnostics. Add `--no-access-log` to suppress its access lines. [structlog context variables](https://www.structlog.org/en/stable/contextvars.html) · [structlog and Python logging](https://www.structlog.org/en/stable/standard-library.html)
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    HTTP[HTTP request] --> R[FastAPI routes]
+    HTTP[HTTP request] --> M[Request tracing middleware]
+    M --> R[FastAPI routes]
     R --> S[DeviceService]
     S --> C[DeviceRepository protocol]
     C --> D[SQLAlchemy repository]
@@ -100,24 +128,18 @@ python -m examples.sqlite_crud_demo
 python -m examples.async_probe_demo
 ```
 
-The SQLite tests use temporary files, including the rollback test that flushes both writes and raises an exception before commit. The CRUD demo creates, reads, updates, and deletes a sample device in a temporary SQLite database. The public API exposes create, read, and status update operations. The async demo compares sequential and concurrent simulated probes.
+The tests use temporary SQLite files and cover request IDs, JSON logs, log redaction, the one-alert rule, and rollback of both writes after a failure. The CRUD demo creates, reads, updates, and deletes a sample device in a temporary SQLite database. The public API exposes create, read, and status update operations. The async demo compares sequential and concurrent simulated probes.
 
 ## Submission evidence
 
-Open an image to view it at full resolution. The [evidence README](evidence/README.md) includes the full Swagger walkthrough, the HTTP and terminal transcripts, the test-isolation check, and the earlier Hands-on 2 evidence.
+Open an image at full resolution. The [evidence README](evidence/README.md) also links to the complete transcripts, test-isolation check, and Hands-on 2 and 3 evidence.
 
-[![Swagger UI showing the eight NetPulse endpoints](evidence/hands-on-3/swagger-endpoints.png)](evidence/hands-on-3/swagger-endpoints.png)
+[![Swagger UI showing the eight existing endpoints](evidence/hands-on-4/swagger-endpoints.png)](evidence/hands-on-4/swagger-endpoints.png)
 
-[![Swagger showing a saved router and switch](evidence/hands-on-3/swagger-devices.png)](evidence/hands-on-3/swagger-devices.png)
+[![PATCH response and JSON events linked by the same request ID](evidence/hands-on-4/request-trace.png)](evidence/hands-on-4/request-trace.png)
 
-[![Swagger summary showing two devices with one offline](evidence/hands-on-3/swagger-summary.png)](evidence/hands-on-3/swagger-summary.png)
+[![One persisted offline alert after a repeated PATCH](evidence/hands-on-4/alert-persistence.png)](evidence/hands-on-4/alert-persistence.png)
 
-[![Swagger showing one offline alert after the repeated status update](evidence/hands-on-3/swagger-alerts.png)](evidence/hands-on-3/swagger-alerts.png)
+[![The JSON redaction test masking the fake token](evidence/hands-on-4/redaction.png)](evidence/hands-on-4/redaction.png)
 
-[![Swagger showing the same devices after Uvicorn restarted](evidence/hands-on-3/swagger-devices-after-restart.png)](evidence/hands-on-3/swagger-devices-after-restart.png)
-
-[![Swagger showing the same alert and timestamp after Uvicorn restarted](evidence/hands-on-3/swagger-alerts-after-restart.png)](evidence/hands-on-3/swagger-alerts-after-restart.png)
-
-[![Terminal output showing 15 passing tests](evidence/hands-on-3/pytest.png)](evidence/hands-on-3/pytest.png)
-
-[![Terminal output showing Hands-on 3 implementation commit f481d70](evidence/hands-on-3/git-commit.png)](evidence/hands-on-3/git-commit.png)
+[![Passing Hands-on 4 pytest result](evidence/hands-on-4/pytest.png)](evidence/hands-on-4/pytest.png)

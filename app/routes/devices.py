@@ -1,9 +1,11 @@
 from collections.abc import Callable
 from typing import Annotated
 
+import structlog
 from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel
 
+from app.logging_config import safe_device_id
 from app.models import (
     AlertResponse,
     DeviceCreate,
@@ -14,6 +16,8 @@ from app.models import (
 )
 from app.services.device_service import DeviceService
 from app.services.probe import simulate_device_probe
+
+logger = structlog.get_logger("netpulse.routes.devices")
 
 
 class ErrorResponse(BaseModel):
@@ -35,6 +39,7 @@ def create_device_router(get_service: Callable[..., DeviceService]) -> APIRouter
     def register_device(
         device: DeviceCreate, service: Annotated[DeviceService, service_dependency]
     ) -> DeviceResponse:
+        logger.info("device_registration_requested", device_id=safe_device_id(device.device_id))
         return service.register(device)
 
     @router.get("/devices", response_model=list[DeviceResponse], summary="List devices")
