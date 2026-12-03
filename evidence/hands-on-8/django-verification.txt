@@ -1,0 +1,53 @@
+$ python --version
+Python 3.15.0
+
+$ python -m django --version
+6.1.4
+
+$ python manage.py check
+System check identified no issues (0 silenced).
+
+$ python manage.py makemigrations --check --dry-run
+No changes detected
+
+$ python manage.py showmigrations devices
+devices
+ [X] 0001_initial
+
+$ python manage.py seed_devices (first run)
+Created: 15
+Existing seed IDs: 0
+Total devices: 15
+
+$ python manage.py seed_devices (second run)
+Created: 0
+Existing seed IDs: 15
+Total devices: 15
+
+$ python manage.py shell (ORM queries)
+13 objects imported automatically (use -v 2 for details).
+
+all() first three device IDs: ['RTR-801', 'RTR-802', 'RTR-803']
+count(): 15
+filter(status=ONLINE): 11
+filter(status=OFFLINE): 4
+filter(device_type=ROUTER): 5
+filter(location=Hyderabad): 3
+filter(device_name__icontains=switch): 5
+Distinct locations: 5
+
+$ python manage.py test
+Creating test database for alias 'default'...
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.057s
+
+OK
+Destroying test database for alias 'default'...
+Found 15 test(s).
+System check identified no issues (0 silenced).
+
+$ python manage.py shell (learner database after tests)
+13 objects imported automatically (use -v 2 for details).
+
+Persisted device count: 15
